@@ -76,6 +76,7 @@ export interface Config {
     'academy-modules': AcademyModule;
     'page-copy': PageCopy;
     programs: Program;
+    'short-courses': ShortCourse;
     faqs: Faq;
     testimonials: Testimonial;
     media: Media;
@@ -97,6 +98,7 @@ export interface Config {
     'academy-modules': AcademyModulesSelect<false> | AcademyModulesSelect<true>;
     'page-copy': PageCopySelect<false> | PageCopySelect<true>;
     programs: ProgramsSelect<false> | ProgramsSelect<true>;
+    'short-courses': ShortCoursesSelect<false> | ShortCoursesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -308,6 +310,10 @@ export interface Student {
    */
   programs?: (number | Program)[] | null;
   /**
+   * Added automatically when they pay for, or sign up to, a short course. You can also tick one here to give it to them.
+   */
+  courses?: (number | ShortCourse)[] | null;
+  /**
    * Optional. Only for you — never shown publicly.
    */
   phone?: string | null;
@@ -347,6 +353,76 @@ export interface Student {
   lastNudgedAt?: string | null;
   loginToken?: string | null;
   loginTokenExpires?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Short courses on the Academy page. Add one, set the price (or tick Free), add its lessons, then tick Published when it's ready.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "short-courses".
+ */
+export interface ShortCourse {
+  id: number;
+  title: string;
+  /**
+   * Fills itself in from the name. Appears as /academy/courses/your-course.
+   */
+  slug?: string | null;
+  /**
+   * Shown on the course card.
+   */
+  tagline?: string | null;
+  /**
+   * Who it's for and what they'll be able to do afterwards.
+   */
+  description: string;
+  isFree?: boolean | null;
+  /**
+   * For example $199. Hidden when the course is free.
+   */
+  price?: string | null;
+  /**
+   * For example 'About 2 hours'.
+   */
+  duration?: string | null;
+  outcomes?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * In the order people should do them. Add a video and, if you like, a task and downloads.
+   */
+  lessons?:
+    | {
+        title: string;
+        summary?: string | null;
+        /**
+         * The part after v= in an unlisted YouTube link. Leave blank until the video is ready.
+         */
+        youtubeId?: string | null;
+        durationMinutes?: number | null;
+        task?: string | null;
+        resources?:
+          | {
+              title: string;
+              url: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Only published courses appear on the Academy page. Untick to take one down without deleting it.
+   */
+  published?: boolean | null;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1068,6 +1144,10 @@ export interface PayloadLockedDocument {
         value: number | Program;
       } | null)
     | ({
+        relationTo: 'short-courses';
+        value: number | ShortCourse;
+      } | null)
+    | ({
         relationTo: 'faqs';
         value: number | Faq;
       } | null)
@@ -1168,6 +1248,7 @@ export interface StudentsSelect<T extends boolean = true> {
   name?: T;
   email?: T;
   programs?: T;
+  courses?: T;
   phone?: T;
   startDate?: T;
   status?: T;
@@ -1474,6 +1555,46 @@ export interface ProgramsSelect<T extends boolean = true> {
   pageUrl?: T;
   ctaLabel?: T;
   featured?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "short-courses_select".
+ */
+export interface ShortCoursesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  tagline?: T;
+  description?: T;
+  isFree?: T;
+  price?: T;
+  duration?: T;
+  outcomes?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  lessons?:
+    | T
+    | {
+        title?: T;
+        summary?: T;
+        youtubeId?: T;
+        durationMinutes?: T;
+        task?: T;
+        resources?:
+          | T
+          | {
+              title?: T;
+              url?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  published?: T;
   order?: T;
   updatedAt?: T;
   createdAt?: T;

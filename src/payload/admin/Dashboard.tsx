@@ -369,6 +369,11 @@ export const Dashboard = async () => {
           hint="Answer the awkward questions honestly."
         />
         <Shortcut
+          href="/admin/collections/short-courses"
+          title="Short courses"
+          hint="Add a course, set its price or make it free, then publish it."
+        />
+        <Shortcut
           href="/admin/collections/testimonials"
           title="Testimonials"
           hint="Only publish what you have permission to use."

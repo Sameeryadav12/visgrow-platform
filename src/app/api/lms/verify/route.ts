@@ -6,8 +6,6 @@ import { startSession } from "@/lib/lms-auth";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-
 /**
  * The target of the emailed sign-in link.
  *
@@ -15,9 +13,15 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
  * email can't be replayed later.
  */
 export async function GET(request: Request) {
-  const token = new URL(request.url).searchParams.get("token") ?? "";
+  const url = new URL(request.url);
+  const token = url.searchParams.get("token") ?? "";
+  // Redirect on the same host the link was opened on. The session cookie is
+  // set for that host, so sending someone to a different address (for example
+  // the production domain from a preview build) would drop them back at
+  // sign-in as if nothing had happened.
+  const base = url.origin;
   const fail = (reason: string) =>
-    NextResponse.redirect(`${SITE}/sign-in?problem=${reason}`);
+    NextResponse.redirect(`${base}/sign-in?problem=${reason}`);
 
   if (!token) return fail("missing");
 
@@ -53,7 +57,7 @@ export async function GET(request: Request) {
     await startSession(student.id);
     // Land on the portal, not the lesson list — a customer may have bought
     // coaching rather than the Accelerator, and the portal routes them either way.
-    return NextResponse.redirect(`${SITE}/portal`);
+    return NextResponse.redirect(`${base}/portal`);
   } catch (err) {
     console.error("[visgrow:lms] verify failed:", err);
     return fail("error");

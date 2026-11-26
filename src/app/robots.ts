@@ -33,6 +33,7 @@ export default function robots(): MetadataRoute.Robots {
           // Paid program area — must never appear in search results.
           "/my-program",
           "/my-academy",
+          "/my-courses",
           "/my-program/",
           "/portal",
           "/portal/",

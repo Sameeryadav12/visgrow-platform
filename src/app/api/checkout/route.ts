@@ -4,11 +4,13 @@ import config from "@payload-config";
 import { stripe, priceToCents } from "@/lib/stripe";
 import { callerKey, rateLimit } from "@/lib/rate-limit";
 import { ACCELERATOR_COMING_SOON } from "@/lib/site-config";
+import { getSiteUrl } from "@/lib/site-url";
+import { getPublishedCourse } from "@/lib/short-courses";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const SITE = getSiteUrl();
 
 /**
  * Starts a Stripe Checkout session.
@@ -37,17 +39,86 @@ export async function POST(request: Request) {
   }
 
   let slug = "";
+  let courseSlug = "";
   let email = "";
   try {
     const body = await request.json();
     slug = String(body.programSlug ?? "").trim();
+    courseSlug = String(body.courseSlug ?? "").trim();
     email = String(body.email ?? "").trim().toLowerCase();
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  if (!slug) {
+  if (!slug && !courseSlug) {
     return NextResponse.json({ error: "No program selected." }, { status: 422 });
+  }
+
+  // ---- A short course. The price comes from the saved course, never from
+  // the browser, and only published, paid courses can be bought.
+  if (courseSlug) {
+    try {
+      const course = await getPublishedCourse(courseSlug);
+      if (!course) {
+        return NextResponse.json({ error: "We couldn't find that course." }, { status: 404 });
+      }
+      if (course.isFree) {
+        return NextResponse.json(
+          { error: "This course is free. Sign up for it instead." },
+          { status: 409 },
+        );
+      }
+      const courseAmount = priceToCents(course.price);
+      if (!courseAmount) {
+        return NextResponse.json(
+          { error: "This course doesn't have a price yet. Please get in touch." },
+          { status: 409 },
+        );
+      }
+
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        payment_method_types: ["card"],
+        customer_email: email || undefined,
+        line_items: [
+          {
+            quantity: 1,
+            price_data: {
+              currency: "aud",
+              unit_amount: courseAmount,
+              product_data: {
+                name: course.title,
+                description: course.tagline || undefined,
+              },
+            },
+          },
+        ],
+        metadata: {
+          courseSlug: course.slug ?? "",
+          courseId: String(course.id),
+          programTitle: course.title,
+        },
+        success_url: `${SITE}/payment/thank-you?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${SITE}/academy/courses/${course.slug}?payment=cancelled`,
+        invoice_creation: { enabled: true },
+        consent_collection: { terms_of_service: "required" },
+        custom_text: {
+          terms_of_service_acceptance: {
+            message: `I agree to the [Terms & Conditions](${SITE}/terms-of-use), including the [Refund Policy](${SITE}/refund-policy).`,
+          },
+        },
+        billing_address_collection: "auto",
+        allow_promotion_codes: true,
+        expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
+      });
+      return NextResponse.json({ url: session.url });
+    } catch (err) {
+      console.error("[visgrow:checkout] course checkout failed:", err);
+      return NextResponse.json(
+        { error: "We couldn't start the payment. Please try again, or call us." },
+        { status: 500 },
+      );
+    }
   }
 
   try {

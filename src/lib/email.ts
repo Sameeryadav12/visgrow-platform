@@ -1,11 +1,12 @@
 import { Resend } from "resend";
+import { getSiteUrl } from "@/lib/site-url";
 
 const apiKey = process.env.RESEND_API_KEY;
 const from = process.env.EMAIL_FROM || "Visgrow <admin@visgrow.com.au>";
 // Customer replies go to the same mailbox the emails are sent from.
 const replyTo = process.env.EMAIL_REPLY_TO || "admin@visgrow.com.au";
 const to = process.env.EMAIL_TO || "admin@visgrow.com.au";
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = getSiteUrl();
 
 const resend = apiKey ? new Resend(apiKey) : null;
 

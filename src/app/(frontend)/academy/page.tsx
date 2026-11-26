@@ -7,6 +7,8 @@ import WorkshopFeedback from "@/components/WorkshopFeedback";
 import SessionPhotos from "@/components/SessionPhotos";
 import { acsFeedback } from "@/lib/workshop-feedback";
 import { getSiteSettings } from "@/lib/cms";
+import ShortCoursesSection from "@/components/ShortCoursesSection";
+import { getPublishedCourses } from "@/lib/short-courses";
 import { getPageCopy, t, list, texts } from "@/lib/page-copy";
 
 export const metadata: Metadata = {
@@ -123,6 +125,7 @@ const faqs = [
 
 export default async function AcademyPage() {
   const copy = await getPageCopy("/academy");
+  const shortCourses = await getPublishedCourses();
   const cms_pains = list(copy?.pain?.items, pains);
   const cms_consequences = texts(copy?.consequences?.items, consequences);
   const cms_steps = list(copy?.how?.steps, steps);
@@ -273,6 +276,8 @@ export default async function AcademyPage() {
           </div>
         </div>
       </section>
+
+      <ShortCoursesSection courses={shortCourses} />
 
       {/* ============ 4 · CONSEQUENCES ============ */}
       <section className="bg-white py-24 reveal" aria-labelledby="ac-consequences">
