@@ -17,14 +17,6 @@ const offices = [
     name: "Adelaide office",
     lines: ["Level 15, 45 Pirie Street", "Adelaide SA 5000"],
   },
-  {
-    name: "Innovation House",
-    lines: ["Mawson Lakes SA 5095"],
-  },
-  {
-    name: "Tonsley Innovation District",
-    lines: ["Clovelly Park SA 5042"],
-  },
 ];
 
 export default async function ContactPage() {
@@ -172,14 +164,12 @@ export default async function ContactPage() {
           <p className="mb-8 text-[15px] text-brand-sub">
             Level 15, 45 Pirie Street, Adelaide SA 5000.
           </p>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-2">
             {[
-              { src: "adelaide-office-1.jpg", alt: "Reception area of the Visgrow Adelaide office" },
-              { src: "adelaide-office-2.jpg", alt: "Open-plan workspace in the Adelaide office" },
               { src: "adelaide-office-3.jpg", alt: "Meeting and lounge area in the Adelaide office" },
               { src: "adelaide-office-4.jpg", alt: "Glass-walled meeting rooms in the Adelaide office" },
             ].map((o) => (
-              <div key={o.src} className="relative h-[200px] overflow-hidden rounded-[16px] border border-[var(--color-line)]">
+              <div key={o.src} className="relative h-[280px] overflow-hidden rounded-[16px] border border-[var(--color-line)]">
                 <Image
                   src={`/images/photos/${o.src}`}
                   alt={o.alt}

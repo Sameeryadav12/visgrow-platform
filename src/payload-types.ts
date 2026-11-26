@@ -462,51 +462,6 @@ export interface StudentDocument {
   focalY?: number | null;
 }
 /**
- * The modules people on the Skills Development program see in their Academy area. Add a video and a task to each one.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "academy-modules".
- */
-export interface AcademyModule {
-  id: number;
-  /**
-   * Sets the order.
-   */
-  number: number;
-  title: string;
-  group: 'workplace' | 'graduate';
-  summary?: string | null;
-  covers?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * The part after v= in an unlisted YouTube link. Leave blank until the video is ready.
-   */
-  youtubeId?: string | null;
-  durationMinutes?: number | null;
-  /**
-   * What they should do after watching.
-   */
-  task?: string | null;
-  resources?:
-    | {
-        title: string;
-        url: string;
-        id?: string | null;
-      }[]
-    | null;
-  coachNote?: string | null;
-  /**
-   * Only ticked modules are shown.
-   */
-  published?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * The 14 days of the Accelerator. Students see one new day each day after they start.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -623,6 +578,51 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * The modules people on the Skills Development program see in their Academy area. Add a video and a task to each one.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "academy-modules".
+ */
+export interface AcademyModule {
+  id: number;
+  /**
+   * Sets the order.
+   */
+  number: number;
+  title: string;
+  group: 'workplace' | 'graduate';
+  summary?: string | null;
+  covers?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The part after v= in an unlisted YouTube link. Leave blank until the video is ready.
+   */
+  youtubeId?: string | null;
+  durationMinutes?: number | null;
+  /**
+   * What they should do after watching.
+   */
+  task?: string | null;
+  resources?:
+    | {
+        title: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  coachNote?: string | null;
+  /**
+   * Only ticked modules are shown.
+   */
+  published?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Every word on every page apart from the home page. Open a page, then use the tabs to edit each section. Leave a field blank to keep what's on the site now.
