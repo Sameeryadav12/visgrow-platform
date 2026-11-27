@@ -14,8 +14,14 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { getPayload } from "payload";
-import config from "../src/payload.config.ts";
+import nextEnv from "@next/env";
+
+// Next loads .env.local for us when the site runs; a plain script has to do
+// it itself, before Payload reads PAYLOAD_SECRET and DATABASE_URI.
+nextEnv.loadEnvConfig(process.cwd());
+
+const { getPayload } = await import("payload");
+const { default: config } = await import("../src/payload.config");
 
 const COLLECTIONS = [
   "page-copy",
@@ -26,6 +32,10 @@ const COLLECTIONS = [
   "media",
   "enquiries",
   "users",
+  "students",
+  "short-courses",
+  "academy-modules",
+  "lessons",
 ];
 
 const GLOBALS = ["home-page", "site-settings", "navigation", "footer"];
