@@ -63,6 +63,25 @@ test.describe("the paid program", () => {
     await expect(page).toHaveURL(/\/sign-in/);
   });
 
+  test("short courses need a sign-in", async ({ page }) => {
+    for (const path of ["/my-courses", "/my-courses/anything", "/my-courses/anything/1"]) {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/sign-in/);
+    }
+  });
+
+  test("the short-courses data is not public", async ({ request }) => {
+    const res = await request.get("/api/short-courses");
+    expect([401, 403]).toContain(res.status());
+  });
+
+  test("free enrolment refuses unknown courses", async ({ request }) => {
+    const res = await request.post("/api/courses/enrol", {
+      data: { courseSlug: "does-not-exist", name: "Test", email: "t@example.com" },
+    });
+    expect([400, 404]).toContain(res.status());
+  });
+
   test("progress cannot be faked from outside", async ({ request }) => {
     const res = await request.post("/api/lms/complete", {
       data: { day: 1, done: true },

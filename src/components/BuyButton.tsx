@@ -10,12 +10,16 @@ import { useState } from "react";
  */
 export default function BuyButton({
   programSlug,
+  courseSlug,
   label = "Pay and start now",
   price,
   className = "",
   variant = "block",
 }: {
-  programSlug: string;
+  /** Buy a program. Give this or courseSlug, not both. */
+  programSlug?: string;
+  /** Buy a short course. */
+  courseSlug?: string;
   label?: string;
   price?: string | null;
   className?: string;
@@ -32,7 +36,7 @@ export default function BuyButton({
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ programSlug }),
+        body: JSON.stringify(courseSlug ? { courseSlug } : { programSlug }),
       });
       const data = await res.json();
 

@@ -4,6 +4,7 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 import { requireStudent, unlockedThrough } from "@/lib/lms-auth";
 import { getPortalData, formatWhen } from "@/lib/portal";
+import { getStudentCourses } from "@/lib/short-courses";
 
 export const metadata: Metadata = {
   title: "Your portal | Visgrow",
@@ -24,6 +25,7 @@ export const revalidate = 0;
 export default async function PortalPage() {
   const student = await requireStudent();
   const data = await getPortalData(student);
+  const myCourses = await getStudentCourses(student).catch(() => []);
 
   const firstName = student.name.split(" ")[0];
 
@@ -173,6 +175,16 @@ export default async function PortalPage() {
           >
             <p className="text-[14.5px] leading-relaxed text-brand-sub">
               Your Visgrow Academy modules, with a video and a task for each.
+            </p>
+          </Card>
+        )}
+
+        {myCourses.length > 0 && (
+          <Card title="Your short courses" href="/my-courses" cta="Open your courses">
+            <p className="text-[14.5px] leading-relaxed text-brand-sub">
+              {myCourses.length === 1
+                ? `${myCourses[0].title}.`
+                : `${myCourses.length} courses, each with lessons and tasks.`}
             </p>
           </Card>
         )}

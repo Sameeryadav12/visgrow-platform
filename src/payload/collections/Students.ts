@@ -123,6 +123,17 @@ export const Students: CollectionConfig = {
       },
     },
     {
+      name: "courses",
+      label: "Short courses they have",
+      type: "relationship",
+      relationTo: "short-courses",
+      hasMany: true,
+      admin: {
+        description:
+          "Added automatically when they pay for, or sign up to, a short course. You can also tick one here to give it to them.",
+      },
+    },
+    {
       name: "phone",
       label: "Their phone",
       type: "text",

@@ -90,8 +90,8 @@ const faqs = [
     a: "You pick it up the next day. Life happens and we'd rather you finish late than quit. The structure exists to pull you back, not to punish you.",
   },
   {
-    q: "Is this pre-recorded content?",
-    a: "No. The modules are structured, but it's delivered live with your coach, with daily check-ins and feedback on your actual resume, LinkedIn and answers — not a video library you watch alone.",
+    q: "How is the program delivered?",
+    a: "Through structured, pre-recorded daily lessons, practical exercises and career development resources. You work through one day at a time, at your own pace within each day.",
   },
   {
     q: "Will I have a job at the end of 14 days?",

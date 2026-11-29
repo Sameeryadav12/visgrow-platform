@@ -3,6 +3,7 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 import type Stripe from "stripe";
 import { stripe, formatAud } from "@/lib/stripe";
+import { getSiteUrl } from "@/lib/site-url";
 import type { Student } from "@/payload-types";
 
 export const runtime = "nodejs";
@@ -17,7 +18,7 @@ export const dynamic = "force-dynamic";
  * happen here.
  */
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const SITE = getSiteUrl();
 
 export async function POST(request: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -70,6 +71,7 @@ export async function POST(request: Request) {
         ).toLowerCase();
         const name = session.customer_details?.name ?? email.split("@")[0] ?? "Unknown";
         const slug = session.metadata?.programSlug ?? "";
+        const courseSlug = session.metadata?.courseSlug ?? "";
         const programTitle = session.metadata?.programTitle ?? "Visgrow program";
         const amount = session.amount_total ?? 0;
 
@@ -78,6 +80,17 @@ export async function POST(request: Request) {
         // TypeScript happy when a lookup finds nothing.
         const asId = (v: string | number | undefined) =>
           typeof v === "number" ? v : v ? Number(v) : undefined;
+
+        // A short course, if that is what was bought.
+        const courseFound = courseSlug
+          ? await payload.find({
+              collection: "short-courses",
+              where: { slug: { equals: courseSlug } },
+              limit: 1,
+              depth: 0,
+            })
+          : { docs: [] as { id: number; title?: string }[] };
+        const course = courseFound.docs[0];
 
         const [programs, enquiries, students] = await Promise.all([
           slug
@@ -136,6 +149,7 @@ export async function POST(request: Request) {
                 startDate: isAccelerator ? new Date().toISOString() : null,
                 status: "active",
                 programs: program?.id ? [asId(program.id)!] : [],
+                courses: course?.id ? [asId(course.id)!] : [],
                 enquiry: asId(enquiry?.id),
                 notes: "Signed up automatically after paying online.",
               },
@@ -153,6 +167,14 @@ export async function POST(request: Request) {
 
             if (newId && !owned.includes(newId)) {
               patch.programs = [...owned, newId];
+            }
+            // A short course is added the same way: keep what they have.
+            const ownedCourses = (existing.courses ?? []).map((c) =>
+              typeof c === "object" ? c.id : c,
+            );
+            const courseId = asId(course?.id);
+            if (courseId && !ownedCourses.includes(courseId)) {
+              patch.courses = [...ownedCourses, courseId];
             }
             if (isAccelerator && !existing.startDate) {
               patch.startDate = new Date().toISOString();
