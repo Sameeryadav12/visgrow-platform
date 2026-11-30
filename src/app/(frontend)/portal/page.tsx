@@ -4,7 +4,7 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 import { requireStudent, unlockedThrough } from "@/lib/lms-auth";
 import { getPortalData, formatWhen } from "@/lib/portal";
-import { getStudentCourses } from "@/lib/short-courses";
+import { getStudentCourses, getPublishedCourses } from "@/lib/short-courses";
 
 export const metadata: Metadata = {
   title: "Your portal | Visgrow",
@@ -26,6 +26,10 @@ export default async function PortalPage() {
   const student = await requireStudent();
   const data = await getPortalData(student);
   const myCourses = await getStudentCourses(student).catch(() => []);
+  const owned = new Set(myCourses.map((c) => c.id));
+  const moreCourses = (await getPublishedCourses().catch(() => [])).filter(
+    (c) => !owned.has(c.id),
+  );
 
   const firstName = student.name.split(" ")[0];
 
@@ -115,12 +119,35 @@ export default async function PortalPage() {
               Open it →
             </Link>
           </>
+        ) : data.hasAcademy ? (
+          <>
+            <p className="mb-5 text-[19px] font-extrabold leading-snug text-[var(--color-ink)]">
+              Start with Module 1 of your Academy.
+            </p>
+            <Link
+              href="/my-academy/1"
+              className="inline-block rounded-full bg-brand-gradient px-7 py-3.5 text-[14.5px] font-extrabold text-white"
+            >
+              Open Module 1 →
+            </Link>
+          </>
+        ) : myCourses.length > 0 ? (
+          <>
+            <p className="mb-5 text-[19px] font-extrabold leading-snug text-[var(--color-ink)]">
+              Pick up {myCourses[0].title}.
+            </p>
+            <Link
+              href={`/my-courses/${myCourses[0].slug}`}
+              className="inline-block rounded-full bg-brand-gradient px-7 py-3.5 text-[14.5px] font-extrabold text-white"
+            >
+              Open your course →
+            </Link>
+          </>
         ) : (
           <>
             <p className="mb-5 text-[17px] leading-relaxed text-brand-sub">
-              You&apos;re all set up and there&apos;s nothing waiting on you.
-              We&apos;ll be in touch to book your first session — or call us on
-              1300 891 365 if you&apos;d rather sort it now.
+              You&apos;re all set up. We&apos;ll be in touch to book your first
+              session. Or call 1300 891 365 if you&apos;d rather sort it now.
             </p>
             <a
               href="tel:1300891365"
@@ -185,6 +212,16 @@ export default async function PortalPage() {
               {myCourses.length === 1
                 ? `${myCourses[0].title}.`
                 : `${myCourses.length} courses, each with lessons and tasks.`}
+            </p>
+          </Card>
+        )}
+
+        {moreCourses.length > 0 && (
+          <Card title="More short courses" href="/academy#short-courses" cta="See what's available">
+            <p className="text-[14.5px] leading-relaxed text-brand-sub">
+              {moreCourses.length === 1
+                ? `${moreCourses[0].title} is available.`
+                : `${moreCourses.length} soft-skills courses you can add.`}
             </p>
           </Card>
         )}
