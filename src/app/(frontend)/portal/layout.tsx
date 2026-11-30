@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentStudent } from "@/lib/lms-auth";
-import PortalNav from "@/components/PortalNav";
+import PortalShell from "@/components/PortalShell";
 
 /**
  * Everything under /portal is signed-in only.
@@ -21,10 +21,5 @@ export default async function PortalLayout({
   const student = await getCurrentStudent();
   if (!student) redirect("/sign-in?problem=signedout");
 
-  return (
-    <div className="flex flex-1 flex-col bg-brand-lavender">
-      <PortalNav name={student.name} />
-      <main className="flex-1">{children}</main>
-    </div>
-  );
+  return <PortalShell>{children}</PortalShell>;
 }

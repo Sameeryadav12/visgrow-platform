@@ -1,3 +1,4 @@
+import { ACCELERATOR_COMING_SOON } from "@/lib/site-config";
 import type { Metadata } from "next";
 import { requireStudent } from "@/lib/lms-auth";
 import { getPortalData, formatDay } from "@/lib/portal";
@@ -39,7 +40,7 @@ export default async function PortalAccountPage() {
           <Detail label="Email" value={student.email} />
           {student.phone && <Detail label="Phone" value={student.phone} />}
           <Detail label="Access" value={STATUS[student.status] ?? student.status} />
-          {student.startDate && (
+          {student.startDate && !ACCELERATOR_COMING_SOON && (
             <Detail
               label="Accelerator started"
               value={formatDay(student.startDate)}
@@ -49,10 +50,10 @@ export default async function PortalAccountPage() {
         <p className="mt-6 text-[13.5px] leading-relaxed text-brand-sub">
           Something wrong? Email{" "}
           <a
-            href="mailto:info@visgrowinternships.com.au"
+            href="mailto:admin@visgrow.com.au"
             className="font-semibold text-brand-purple underline underline-offset-2"
           >
-            info@visgrowinternships.com.au
+            admin@visgrow.com.au
           </a>{" "}
           or call 1300 891 365 and we&apos;ll fix it.
         </p>
