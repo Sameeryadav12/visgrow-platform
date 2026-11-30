@@ -5,6 +5,8 @@ import config from "@payload-config";
 import { requireStudent, unlockedThrough } from "@/lib/lms-auth";
 import { getPortalData, formatWhen } from "@/lib/portal";
 import { getStudentCourses, getPublishedCourses } from "@/lib/short-courses";
+import { doneIn, academyKey } from "@/lib/progress";
+import ProgressBar from "@/components/ProgressBar";
 
 export const metadata: Metadata = {
   title: "Your portal | Visgrow",
@@ -32,6 +34,29 @@ export default async function PortalPage() {
   );
 
   const firstName = student.name.split(" ")[0];
+
+  // Academy progress, only if they have it.
+  let academy: { done: number; total: number; nextModule: number } | null = null;
+  if (data.hasAcademy) {
+    try {
+      const payload = await getPayload({ config });
+      const { docs: mods } = await payload.find({
+        collection: "academy-modules",
+        where: { published: { equals: true } },
+        sort: "number",
+        limit: 100,
+        depth: 0,
+      });
+      const doneSet = doneIn(student, academyKey);
+      academy = {
+        done: mods.filter((m) => doneSet.has(m.number)).length,
+        total: mods.length,
+        nextModule: mods.find((m) => !doneSet.has(m.number))?.number ?? 1,
+      };
+    } catch {
+      academy = null;
+    }
+  }
 
   // Accelerator progress, only if they have it.
   let progress: { done: number; total: number; percent: number; nextDay: number | null } | null =
@@ -122,13 +147,17 @@ export default async function PortalPage() {
         ) : data.hasAcademy ? (
           <>
             <p className="mb-5 text-[19px] font-extrabold leading-snug text-[var(--color-ink)]">
-              Start with Module 1 of your Academy.
+              {academy && academy.done > 0
+                ? `Module ${academy.nextModule} of your Academy is next.`
+                : "Start with Module 1 of your Academy."}
             </p>
             <Link
-              href="/my-academy/1"
+              href={`/my-academy/${academy?.nextModule ?? 1}`}
               className="inline-block rounded-full bg-brand-gradient px-7 py-3.5 text-[14.5px] font-extrabold text-white"
             >
-              Open Module 1 →
+              {academy && academy.done > 0
+                ? `Continue with Module ${academy.nextModule} →`
+                : "Open Module 1 →"}
             </Link>
           </>
         ) : myCourses.length > 0 ? (
@@ -200,9 +229,13 @@ export default async function PortalPage() {
             href="/my-academy"
             cta="Open your modules"
           >
-            <p className="text-[14.5px] leading-relaxed text-brand-sub">
-              Your Visgrow Academy modules, with a video and a task for each.
-            </p>
+            {academy && academy.total > 0 ? (
+              <ProgressBar done={academy.done} total={academy.total} label="Modules done" />
+            ) : (
+              <p className="text-[14.5px] leading-relaxed text-brand-sub">
+                Your Visgrow Academy modules, with a video and a task for each.
+              </p>
+            )}
           </Card>
         )}
 

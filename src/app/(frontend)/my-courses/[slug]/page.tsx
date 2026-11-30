@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentStudent } from "@/lib/lms-auth";
 import { getPublishedCourse, hasCourse } from "@/lib/short-courses";
+import { doneIn, courseKey } from "@/lib/progress";
+import ProgressBar from "@/components/ProgressBar";
 
 export const metadata: Metadata = {
   title: "My course | Visgrow",
@@ -26,6 +28,8 @@ export default async function MyCoursePage({
   if (!hasCourse(student, course)) redirect("/my-courses");
 
   const lessons = course.lessons ?? [];
+  const doneSet = doneIn(student, courseKey(course.slug ?? ""));
+  const doneCount = lessons.filter((_, i) => doneSet.has(i + 1)).length;
 
   return (
     <>
@@ -40,6 +44,11 @@ export default async function MyCoursePage({
           <h1 className="text-[clamp(28px,3.8vw,44px)] leading-[1.05]">{course.title}</h1>
           {course.tagline && (
             <p className="mt-3 max-w-[620px] text-[15.5px] leading-[1.65] text-white/90">{course.tagline}</p>
+          )}
+          {lessons.length > 0 && (
+            <div className="mt-7 max-w-[520px]">
+              <ProgressBar done={doneCount} total={lessons.length} label="Your progress" onDark />
+            </div>
           )}
         </div>
       </section>
@@ -60,9 +69,9 @@ export default async function MyCoursePage({
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] bg-brand-lavender text-[15px] font-extrabold text-brand-purple"
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-[15px] font-extrabold ${doneSet.has(i + 1) ? "bg-[#1cae6f] text-white" : "bg-brand-lavender text-brand-purple"}`}
                     >
-                      {i + 1}
+                      {doneSet.has(i + 1) ? "✓" : i + 1}
                     </span>
                     <span className="flex flex-1 flex-col">
                       <span className="text-[15.5px] font-extrabold text-[var(--color-ink)]">{l.title}</span>

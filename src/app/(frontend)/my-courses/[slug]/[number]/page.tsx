@@ -4,6 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentStudent } from "@/lib/lms-auth";
 import { getPublishedCourse, hasCourse } from "@/lib/short-courses";
 import { getSiteSettings } from "@/lib/cms";
+import { doneIn, courseKey } from "@/lib/progress";
+import LearnComplete from "@/components/LearnComplete";
 
 export const metadata: Metadata = {
   title: "My course | Visgrow",
@@ -112,6 +114,16 @@ export default async function CourseLessonPage({
             </ul>
           </section>
         )}
+
+        <LearnComplete
+          area="course"
+          courseSlug={course.slug ?? slug}
+          number={n}
+          noun="Lesson"
+          initiallyDone={doneIn(student, courseKey(course.slug ?? slug)).has(n)}
+          nextHref={n < lessons.length ? `/my-courses/${course.slug}/${n + 1}` : `/my-courses/${course.slug}`}
+          nextLabel={n < lessons.length ? "Next lesson" : "Back to the course"}
+        />
 
         <div className="mt-10 flex justify-between gap-4 text-[14px] font-bold">
           {n > 1 ? (

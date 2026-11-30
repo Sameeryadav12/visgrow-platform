@@ -65,15 +65,9 @@ export default async function MyProgramPage() {
                 14-Day Career Accelerator
               </p>
               <h1 className="text-[clamp(28px,3.8vw,44px)] leading-[1.05]">
-                Good to see you, {firstName}.
+                Your 14 days
               </h1>
             </div>
-            <Link
-              href="/portal"
-              className="rounded-full border border-white/40 bg-white/15 px-5 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-white/25"
-            >
-              ← Back to your portal
-            </Link>
           </div>
 
           {/* progress */}

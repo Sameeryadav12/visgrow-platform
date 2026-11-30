@@ -8,6 +8,8 @@ import {
   getStudentProgramSlugs,
   hasAcademyAccess,
 } from "@/lib/lms-auth";
+import { doneIn, academyKey } from "@/lib/progress";
+import ProgressBar from "@/components/ProgressBar";
 
 export const metadata: Metadata = {
   title: "Skills Development | Visgrow Academy",
@@ -37,7 +39,8 @@ export default async function MyAcademyPage() {
 
   const workplace = modules.filter((m) => m.group !== "graduate");
   const graduate = modules.filter((m) => m.group === "graduate");
-  const firstName = student.name.split(" ")[0];
+  const doneSet = doneIn(student, academyKey);
+  const doneCount = modules.filter((m) => doneSet.has(m.number)).length;
 
   const row = (m: (typeof modules)[number]) => (
     <li key={m.id}>
@@ -47,9 +50,9 @@ export default async function MyAcademyPage() {
       >
         <span
           aria-hidden="true"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] bg-brand-lavender text-[15px] font-extrabold text-brand-purple"
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-[15px] font-extrabold ${doneSet.has(m.number) ? "bg-[#1cae6f] text-white" : "bg-brand-lavender text-brand-purple"}`}
         >
-          {m.number}
+          {doneSet.has(m.number) ? "✓" : m.number}
         </span>
         <span className="flex flex-1 flex-col">
           <span className="text-[15.5px] font-extrabold text-[var(--color-ink)]">
@@ -78,20 +81,19 @@ export default async function MyAcademyPage() {
                 Visgrow Academy · Skills Development
               </p>
               <h1 className="text-[clamp(28px,3.8vw,44px)] leading-[1.05]">
-                Good to see you, {firstName}.
+                Your modules
               </h1>
               <p className="mt-3 max-w-[560px] text-[15.5px] leading-[1.65] text-white/90">
                 Work through the modules at your own pace. Each one has a short
                 video and something practical to do.
               </p>
             </div>
-            <Link
-              href="/portal"
-              className="rounded-full border border-white/40 bg-white/15 px-5 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-white/25"
-            >
-              ← Back to your portal
-            </Link>
           </div>
+          {modules.length > 0 && (
+            <div className="mt-7 max-w-[560px]">
+              <ProgressBar done={doneCount} total={modules.length} label="Your progress" onDark />
+            </div>
+          )}
         </div>
       </section>
 

@@ -335,6 +335,18 @@ export interface Student {
    */
   completedDays?: number[] | null;
   /**
+   * Which modules and course lessons they've ticked off. Updated automatically.
+   */
+  learningProgress?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
    * Sends once, when you first save this person. Untick if you'd rather tell them yourself.
    */
   sendWelcome?: boolean | null;
@@ -1255,6 +1267,7 @@ export interface StudentsSelect<T extends boolean = true> {
   unlockEverything?: T;
   enquiry?: T;
   completedDays?: T;
+  learningProgress?: T;
   sendWelcome?: T;
   notes?: T;
   lastSeen?: T;
