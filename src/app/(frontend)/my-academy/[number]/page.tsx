@@ -9,6 +9,8 @@ import {
   hasAcademyAccess,
 } from "@/lib/lms-auth";
 import { getSiteSettings } from "@/lib/cms";
+import { doneIn, academyKey } from "@/lib/progress";
+import LearnComplete from "@/components/LearnComplete";
 
 export const metadata: Metadata = {
   title: "Skills Development | Visgrow Academy",
@@ -145,6 +147,15 @@ export default async function AcademyModulePage({
             </ul>
           </section>
         )}
+
+        <LearnComplete
+          area="academy"
+          number={mod.number}
+          noun="Module"
+          initiallyDone={doneIn(student, academyKey).has(mod.number)}
+          nextHref={`/my-academy/${number + 1}`}
+          nextLabel="Next module"
+        />
 
         <div className="mt-10 flex justify-between gap-4 text-[14px] font-bold">
           {number > 1 ? (

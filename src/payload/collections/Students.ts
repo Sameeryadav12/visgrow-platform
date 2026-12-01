@@ -218,6 +218,16 @@ export const Students: CollectionConfig = {
       },
     },
     {
+      name: "learningProgress",
+      type: "json",
+      label: "Academy and course progress",
+      admin: {
+        readOnly: true,
+        description:
+          "Which modules and course lessons they've ticked off. Updated automatically.",
+      },
+    },
+    {
       name: "lastSeen",
       type: "date",
       label: "Last signed in",
