@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { revalidatePath } from "next/cache";
 
 /**
  * Short courses sold or given away from the Academy page, one at a time.
@@ -39,6 +40,21 @@ export const ShortCourses: CollectionConfig = {
     delete: ({ req }) => Boolean(req.user),
   },
   hooks: {
+    // The moment Mustafa saves (for example adds a video, which switches a
+    // course from "Coming soon" to "Buy"), refresh the pages that show it,
+    // instead of waiting for the cache to expire.
+    afterChange: [
+      ({ doc }) => {
+        try {
+          revalidatePath("/catalogue");
+          revalidatePath("/academy");
+          if (doc?.slug) revalidatePath(`/academy/courses/${doc.slug}`);
+        } catch {
+          // Not running inside the website (for example a backup script).
+        }
+        return doc;
+      },
+    ],
     beforeValidate: [
       ({ data }) => {
         if (!data) return data;

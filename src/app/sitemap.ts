@@ -32,7 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/education-partners", priority: 0.8, freq: "monthly" },
     { path: "/academy", priority: 0.8, freq: "monthly" },
     { path: "/academy/skills-development", priority: 0.7, freq: "monthly" },
-    { path: "/academy/courses", priority: 0.8, freq: "weekly" },
+    { path: "/catalogue", priority: 0.9, freq: "weekly" },
 
     // Supporting.
     { path: "/about", priority: 0.6, freq: "monthly" },

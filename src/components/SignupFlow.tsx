@@ -197,7 +197,7 @@ export default function SignupFlow({
             ))}
 
             <Link
-              href="/academy/courses"
+              href="/catalogue#skills"
               className="group flex items-center justify-between gap-4 rounded-[14px] border-[1.5px] border-dashed border-brand-purple px-5 py-4 transition-all hover:-translate-y-0.5 hover:bg-brand-lavender"
             >
               <span>
@@ -316,7 +316,7 @@ export default function SignupFlow({
 
           {status === "error" && (
             <p className="mt-4 rounded-[10px] bg-[#fff5f7] p-3.5 text-[13px] font-semibold text-brand-pink">
-              Something went wrong. Try again, or email hello@visgrowinternships.com.au directly.
+              Something went wrong. Try again, or email admin@visgrow.com.au directly.
             </p>
           )}
 

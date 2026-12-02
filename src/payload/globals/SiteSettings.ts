@@ -24,7 +24,7 @@ export const SiteSettings: GlobalConfig = {
                   name: "email",
                   type: "email",
                   label: "Email address",
-                  defaultValue: "hello@visgrowinternships.com.au",
+                  defaultValue: "admin@visgrow.com.au",
                 },
               ],
             },

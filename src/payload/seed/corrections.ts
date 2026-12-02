@@ -27,6 +27,11 @@ const CORRECTIONS: Correction[] = [
     find: "Payment plans are available on the larger programs; ask us when you enquire.",
     replace: "Payment plans are available on Ongoing Career Coaching and the Hosted Internship; ask us when you enquire.",
   },
+  {
+    why: "Get Started now lets people pay online as well as ask a question.",
+    find: "Two quick steps. No payment taken here — we confirm everything with you before anything happens.",
+    replace: "Choose what you need. Pay online and start straight away, or ask us a question first.",
+  },
   // --- November 2026 client feedback (Mustafa). Exact-string swaps so saved
   // copy matches the updated code fallbacks.
   {
@@ -471,6 +476,54 @@ async function ensureScorecardLink(payload: Payload) {
   }
 }
 
+/**
+ * Adds the catalogue to the saved menu: a top-level "Catalogue" link and a
+ * "Course Catalogue" entry in the Academy dropdown. Only adds, and only if
+ * /catalogue isn't there already, so it never fights edits made in the admin.
+ */
+async function ensureCatalogueLink(payload: Payload) {
+  try {
+    const nav = await payload.findGlobal({ slug: "navigation", depth: 0 });
+    const items = nav?.items;
+    if (!Array.isArray(items)) return;
+    if (JSON.stringify(items).includes("/catalogue")) return;
+
+    const academy = items.find((i) => /academy/i.test(String(i?.label ?? "")));
+    if (academy && Array.isArray(academy.children)) {
+      academy.children.splice(1, 0, { label: "Course Catalogue", href: "/catalogue" });
+    }
+    const aboutAt = items.findIndex((i) => /about/i.test(String(i?.label ?? "")));
+    const entry = { label: "Catalogue", href: "/catalogue" };
+    if (aboutAt >= 0) items.splice(aboutAt, 0, entry);
+    else items.push(entry);
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await payload.updateGlobal({ slug: "navigation", data: { items } as any });
+    payload.logger.info("[visgrow] Added the catalogue to the menu.");
+  } catch (err) {
+    payload.logger.error({ err }, "[visgrow] Could not add the catalogue link");
+  }
+}
+
+/**
+ * One contact email everywhere. The site used to show the old
+ * visgrowinternships.com.au address; Mustafa's address is admin@visgrow.com.au.
+ */
+async function ensureContactEmail(payload: Payload) {
+  try {
+    const s = await payload.findGlobal({ slug: "site-settings", depth: 0 });
+    if (s?.email && /@visgrowinternships\.com\.au$/i.test(String(s.email))) {
+      await payload.updateGlobal({
+        slug: "site-settings",
+        data: { email: "admin@visgrow.com.au" },
+      });
+      payload.logger.info("[visgrow] Updated the contact email to admin@visgrow.com.au.");
+    }
+  } catch (err) {
+    payload.logger.error({ err }, "[visgrow] Could not update the contact email");
+  }
+}
+
 export async function runCorrections(payload: Payload) {
   let total = 0;
 
@@ -478,6 +531,8 @@ export async function runCorrections(payload: Payload) {
     await applyConfirmedDetails(payload);
     await applyNovemberProgramUpdates(payload);
     await ensureScorecardLink(payload);
+    await ensureCatalogueLink(payload);
+    await ensureContactEmail(payload);
 
     // Home page copy
     const home = await payload.findGlobal({ slug: "home-page", depth: 0 });

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { revalidatePath } from "next/cache";
 
 /**
  * One day of the 14-Day Accelerator.
@@ -25,6 +26,22 @@ export const Lessons: CollectionConfig = {
     create: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
     delete: ({ req }) => Boolean(req.user),
+  },
+  hooks: {
+    // Publishing the last Accelerator day switches the Accelerator from
+    // "Coming soon" to on sale. Refresh the pages that show that straight away.
+    afterChange: [
+      ({ doc }) => {
+        try {
+          revalidatePath("/students-graduates/14-day-accelerator");
+          revalidatePath("/get-started");
+          revalidatePath("/catalogue");
+        } catch {
+          // Not running inside the website.
+        }
+        return doc;
+      },
+    ],
   },
   fields: [
     {

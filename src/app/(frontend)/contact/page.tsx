@@ -8,7 +8,7 @@ import { getPageCopy, t } from "@/lib/page-copy";
 export const metadata: Metadata = {
   title: "Contact Visgrow | Adelaide Career Coaching & Internships",
   description:
-    "Talk to Visgrow. Call 1300 891 365, email hello@visgrowinternships.com.au, or send us a message — we reply within one business day.",
+    "Talk to Visgrow. Call 1300 891 365, email admin@visgrow.com.au, or send us a message — we reply within one business day.",
   alternates: { canonical: "/contact" },
 };
 
@@ -24,7 +24,7 @@ export default async function ContactPage() {
   const settings = await getSiteSettings();
   const phone = settings?.phone || "1300 891 365";
   const phoneHref = `tel:${phone.replace(/\s/g, "")}`;
-  const email = settings?.email || "hello@visgrowinternships.com.au";
+  const email = settings?.email || "admin@visgrow.com.au";
 
   return (
     <>

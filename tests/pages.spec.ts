@@ -20,7 +20,7 @@ const PAGES = [
   "/education-partners",
   "/academy",
   "/academy/skills-development",
-  "/academy/courses",
+  "/catalogue",
   "/resources",
   "/about",
   "/contact",

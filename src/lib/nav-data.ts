@@ -52,6 +52,7 @@ export const mainNav: NavItem[] = [
     href: "/academy",
     children: [
       { label: "Overview", href: "/academy" },
+      { label: "Course Catalogue", href: "/catalogue" },
       { label: "Skills Development", href: "/academy/skills-development" },
       { label: "Workshop Packages & Pricing", href: "/academy#pricing" },
       { label: "Book a Workshop", href: "/academy#book" },
@@ -67,6 +68,7 @@ export const mainNav: NavItem[] = [
       { label: "Education Partner Resources", href: "/resources?for=education-partners" },
     ],
   },
+  { label: "Catalogue", href: "/catalogue" },
   { label: "About", href: "/about" },
 ];
 

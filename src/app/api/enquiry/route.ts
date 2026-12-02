@@ -96,7 +96,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "We couldn't save that just now. Please email hello@visgrowinternships.com.au and we'll pick it up.",
+          "We couldn't save that just now. Please email admin@visgrow.com.au and we'll pick it up.",
       },
       { status: 500 },
     );

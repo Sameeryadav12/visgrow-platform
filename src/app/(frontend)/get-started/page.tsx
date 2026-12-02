@@ -6,6 +6,7 @@ import { getPageCopy, t } from "@/lib/page-copy";
 import { getPrograms } from "@/lib/cms";
 import { priceToCents } from "@/lib/stripe";
 import { ACCELERATOR_COMING_SOON } from "@/lib/site-config";
+import { getReadyDayCount, ACCELERATOR_TOTAL_DAYS } from "@/lib/cms";
 
 export const metadata: Metadata = {
   title: "Get Started with Visgrow | Career Coaching & Internships",
@@ -35,11 +36,13 @@ export default async function GetStartedPage({
 
   // What can be paid for online right now: it has a price, and the
   // Accelerator is only on sale once it is switched on.
+  const acceleratorOpen =
+    !ACCELERATOR_COMING_SOON && (await getReadyDayCount()) >= ACCELERATOR_TOTAL_DAYS;
   const payable: Record<string, boolean> = {};
   for (const p of programs ?? []) {
     if (!p?.slug) continue;
     const priced = Boolean(priceToCents(p.price));
-    payable[p.slug] = priced && !(p.slug === "14-day-accelerator" && ACCELERATOR_COMING_SOON);
+    payable[p.slug] = priced && (p.slug !== "14-day-accelerator" || acceleratorOpen);
   }
 
   return (
