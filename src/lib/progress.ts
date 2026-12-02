@@ -11,6 +11,10 @@ export type Progress = Record<string, number[]>;
 
 export const academyKey = "academy";
 export const courseKey = (slug: string) => `course:${slug}`;
+/** Lesson numbers whose quiz has been passed. */
+export const quizKey = (slug: string) => `quiz:${slug}`;
+/** When the whole course was finished (one number: seconds since 1970). */
+export const finishedKey = (slug: string) => `finished:${slug}`;
 
 export function getProgress(student: Student): Progress {
   const raw = student.learningProgress;

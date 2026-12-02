@@ -7,7 +7,8 @@ import {
   hasAcademyAccess,
 } from "@/lib/lms-auth";
 import { getPublishedCourse, hasCourse } from "@/lib/short-courses";
-import { academyKey, courseKey, getProgress } from "@/lib/progress";
+import { academyKey, courseKey, getProgress, quizKey, finishedKey } from "@/lib/progress";
+import { usableQuestions } from "@/lib/quiz";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
 
   // Same access rules as the pages. The UI is not access control.
   let key = "";
+  let courseDoc: Awaited<ReturnType<typeof getPublishedCourse>> = null;
   if (area === "academy") {
     const slugs = await getStudentProgramSlugs(student);
     if (!hasAcademyAccess(student, slugs)) {
@@ -52,16 +54,42 @@ export async function POST(request: Request) {
     if (number > (course.lessons?.length ?? 0)) {
       return NextResponse.json({ error: "No such lesson." }, { status: 404 });
     }
+    courseDoc = course;
     key = courseKey(course.slug ?? courseSlug);
   } else {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
   const progress = getProgress(student);
+
+  // A lesson with a quiz can only be finished once the quiz has been passed.
+  // The pass is recorded by the quiz endpoint, never by the browser.
+  if (done && courseDoc) {
+    const lesson = (courseDoc.lessons ?? [])[number - 1];
+    if (lesson && usableQuestions(lesson).length > 0) {
+      const passed = new Set(progress[quizKey(courseDoc.slug ?? courseSlug)] ?? []);
+      if (!passed.has(number)) {
+        return NextResponse.json({ error: "Pass the quiz first." }, { status: 409 });
+      }
+    }
+  }
+
   const set = new Set(progress[key] ?? []);
   if (done) set.add(number);
   else set.delete(number);
   progress[key] = [...set].sort((a, b) => a - b);
+
+  // Record the day they finished the whole course, once, for the certificate.
+  if (courseDoc) {
+    const fk = finishedKey(courseDoc.slug ?? courseSlug);
+    const all = (courseDoc.lessons ?? []).length;
+    const complete = all > 0 && Array.from({ length: all }, (_, i) => i + 1).every((n) => set.has(n));
+    if (complete && !(progress[fk] ?? []).length) {
+      progress[fk] = [Math.floor(Date.now() / 1000)];
+    } else if (!complete) {
+      delete progress[fk];
+    }
+  }
 
   try {
     const payload = await getPayload({ config });

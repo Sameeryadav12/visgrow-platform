@@ -331,6 +331,84 @@ export async function sendPortalWelcome({
 }
 
 /**
+ * The order confirmation, sent by the payment webhook.
+ *
+ * Stripe also emails its own receipt, and its invoice is linked from here, so
+ * the customer has a proper tax invoice without anyone at Visgrow sending it.
+ * This email is the friendly one: what they bought, how to get in.
+ */
+export async function sendOrderConfirmation({
+  name,
+  email,
+  items,
+  amount,
+  invoiceUrl,
+  receiptUrl,
+  learnerPath,
+}: {
+  name: string;
+  email: string;
+  items: string[];
+  amount: string;
+  invoiceUrl?: string | null;
+  receiptUrl?: string | null;
+  /** Where to send them first, e.g. "/my-courses". */
+  learnerPath: string;
+}) {
+  if (!resend) {
+    console.warn(`[visgrow:portal] No RESEND_API_KEY. Order confirmation skipped for ${email}.`);
+    return;
+  }
+
+  const list = items
+    .map((i) => `<li style="margin:0 0 6px">${esc(i)}</li>`)
+    .join("");
+  const docLink = invoiceUrl || receiptUrl;
+
+  const html = `
+    <div style="max-width:520px;margin:0 auto;font-family:system-ui,sans-serif">
+      <div style="height:5px;background:linear-gradient(90deg,#6918dc,#b625b9,#e94b6c,#f6a83d);border-radius:4px"></div>
+      <h2 style="margin:22px 0 10px;color:#241a33;font-size:21px">Thank you, ${esc(name.split(" ")[0] || "there")}. You're in.</h2>
+      <p style="margin:0 0 14px;color:#241a33;font-size:15px;line-height:1.65">Here's what you bought:</p>
+      <ul style="margin:0 0 14px;padding-left:20px;color:#241a33;font-size:15px;line-height:1.5">${list}</ul>
+      <p style="margin:0 0 18px;color:#241a33;font-size:15px"><strong>Total paid: ${esc(amount)}</strong></p>
+      <p style="margin:0 0 22px;color:#241a33;font-size:15px;line-height:1.65">
+        There's no password. Open your portal, enter this email address, and we'll send you a sign-in link.
+      </p>
+      <p style="margin:0 0 22px">
+        <a href="${siteUrl}/sign-in"
+           style="display:inline-block;padding:14px 28px;border-radius:999px;background:linear-gradient(90deg,#6918dc,#b625b9,#e94b6c,#f6a83d);color:#fff;font:800 15px system-ui;text-decoration:none">
+          Open my portal
+        </a>
+      </p>
+      ${
+        docLink
+          ? `<p style="margin:0 0 18px;color:#241a33;font-size:14px;line-height:1.6">Your tax invoice and receipt: <a href="${docLink}" style="color:#6918dc">view or download</a>. Stripe also emails you a copy.</p>`
+          : `<p style="margin:0 0 18px;color:#241a33;font-size:14px;line-height:1.6">Stripe is emailing you a receipt separately.</p>`
+      }
+      <p style="margin:0;color:#8c85a0;font-size:12px;line-height:1.6">
+        Questions? Reply to this email, or call 1300 891 365.<br>
+        Visgrow · Adelaide, South Australia
+      </p>
+    </div>`;
+
+  try {
+    const result = await resend.emails.send({
+      from,
+      replyTo,
+      to: email,
+      subject: "Your Visgrow order",
+      html,
+    });
+    if (result.error) {
+      console.error("[visgrow:portal] order email failed:", result.error);
+    }
+  } catch (err) {
+    console.error("[visgrow:portal] order email failed:", err);
+  }
+}
+
+/**
  * The daily digest: who Mustafa owes a call today.
  *
  * The point is that he never has to remember to open the admin. If there's

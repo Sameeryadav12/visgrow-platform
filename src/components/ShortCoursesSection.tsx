@@ -27,7 +27,7 @@ export default function ShortCoursesSection({ courses }: { courses: ShortCourse[
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {courses.map((c) => (
+          {courses.slice(0, 6).map((c) => (
             <article
               key={c.id}
               className="flex flex-col rounded-[20px] border-2 border-[var(--color-line)] bg-white p-7 card-lift"
@@ -56,6 +56,16 @@ export default function ShortCoursesSection({ courses }: { courses: ShortCourse[
               </Link>
             </article>
           ))}
+        </div>
+
+        <div className="mt-10 text-center">
+          <Link
+            href="/academy/courses"
+            className="inline-block rounded-full bg-brand-gradient px-9 py-4 text-[15px] font-extrabold text-white shadow-[0_14px_34px_rgba(105,24,220,0.25)] transition-transform hover:-translate-y-1"
+          >
+            See the full catalogue ({courses.length}) →
+          </Link>
+          <p className="mt-3 text-[13px] font-semibold text-brand-sub">Buy 5 courses, get 1 free.</p>
         </div>
       </div>
     </section>

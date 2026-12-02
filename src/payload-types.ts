@@ -335,6 +335,14 @@ export interface Student {
    */
   completedDays?: number[] | null;
   /**
+   * Sends once, when you first save this person. Untick if you'd rather tell them yourself.
+   */
+  sendWelcome?: boolean | null;
+  /**
+   * Never shown to the student.
+   */
+  notes?: string | null;
+  /**
    * Which modules and course lessons they've ticked off. Updated automatically.
    */
   learningProgress?:
@@ -346,14 +354,6 @@ export interface Student {
     | number
     | boolean
     | null;
-  /**
-   * Sends once, when you first save this person. Untick if you'd rather tell them yourself.
-   */
-  sendWelcome?: boolean | null;
-  /**
-   * Never shown to the student.
-   */
-  notes?: string | null;
   /**
    * If someone hasn't appeared for a few days, that's your cue to check in.
    */
@@ -405,6 +405,40 @@ export interface ShortCourse {
       }[]
     | null;
   /**
+   * What your customer is struggling with right now, in their own words.
+   */
+  painPoint?: string | null;
+  /**
+   * Why this skill decides whether they get hired, promoted or respected.
+   */
+  whyItMatters?: string | null;
+  benefits?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  consequences?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * What changes for someone who does the work. A short example is ideal.
+   */
+  results?: string | null;
+  /**
+   * Leave empty to use the standard three steps.
+   */
+  howItWorks?:
+    | {
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * In the order people should do them. Add a video and, if you like, a task and downloads.
    */
   lessons?:
@@ -424,9 +458,31 @@ export interface ShortCourse {
               id?: string | null;
             }[]
           | null;
+        /**
+         * Optional. If you add questions, the student must pass (70%) before they can finish this lesson.
+         */
+        quiz?:
+          | {
+              question: string;
+              options?:
+                | {
+                    text: string;
+                    correct?: boolean | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              explanation?: string | null;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
+  certificate?: boolean | null;
+  /**
+   * Normally a course shows 'Coming soon' until at least one lesson has a video. Tick this to sell it anyway.
+   */
+  sellBeforeReady?: boolean | null;
   /**
    * Only published courses appear on the Academy page. Untick to take one down without deleting it.
    */
@@ -1267,9 +1323,9 @@ export interface StudentsSelect<T extends boolean = true> {
   unlockEverything?: T;
   enquiry?: T;
   completedDays?: T;
-  learningProgress?: T;
   sendWelcome?: T;
   notes?: T;
+  learningProgress?: T;
   lastSeen?: T;
   pausedAt?: T;
   lastNudgedAt?: T;
@@ -1590,6 +1646,28 @@ export interface ShortCoursesSelect<T extends boolean = true> {
         item?: T;
         id?: T;
       };
+  painPoint?: T;
+  whyItMatters?: T;
+  benefits?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  consequences?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  results?: T;
+  howItWorks?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        id?: T;
+      };
   lessons?:
     | T
     | {
@@ -1605,8 +1683,24 @@ export interface ShortCoursesSelect<T extends boolean = true> {
               url?: T;
               id?: T;
             };
+        quiz?:
+          | T
+          | {
+              question?: T;
+              options?:
+                | T
+                | {
+                    text?: T;
+                    correct?: T;
+                    id?: T;
+                  };
+              explanation?: T;
+              id?: T;
+            };
         id?: T;
       };
+  certificate?: T;
+  sellBeforeReady?: T;
   published?: T;
   order?: T;
   updatedAt?: T;

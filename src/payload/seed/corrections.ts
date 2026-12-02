@@ -1,5 +1,6 @@
 import type { Payload } from "payload";
 import { academyModules } from "../../content/academy-modules";
+import { skillsCopy, SKILLS_COURSE_PRICE } from "../../content/skills-courses";
 
 /**
  * One-time corrections to content already sitting in the database.
@@ -381,6 +382,59 @@ async function ensureAcademyInner(payload: Payload) {
 }
 
 /**
+ * The skills modules, as individual courses on sale.
+ *
+ * Seeds the Short courses collection once, from the same 17 modules, with
+ * sales copy and the standard price. Only runs when there are no courses at
+ * all, so it never overwrites or re-adds anything Mustafa has changed. The
+ * courses show "Coming soon" until a video is added to a lesson, so nobody can
+ * buy something that isn't ready.
+ */
+async function ensureSkillsCourses(payload: Payload) {
+  try {
+    const existing = await payload.count({ collection: "short-courses" });
+    if (existing.totalDocs > 0) return;
+
+    let order = 1;
+    for (const m of academyModules) {
+      const c = skillsCopy[m.title];
+      const slug = m.title
+        .toLowerCase()
+        .replace(/&/g, " and ")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 80);
+      await payload.create({
+        collection: "short-courses",
+        data: {
+          title: m.title,
+          slug,
+          tagline: c?.tagline ?? "",
+          description: m.body,
+          isFree: false,
+          price: SKILLS_COURSE_PRICE,
+          outcomes: m.points.map((item) => ({ item })),
+          painPoint: c?.pain ?? "",
+          whyItMatters: c?.why ?? "",
+          benefits: (c?.benefits ?? []).map((item) => ({ item })),
+          consequences: (c?.consequences ?? []).map((item) => ({ item })),
+          results: c?.results ?? "",
+          lessons: [{ title: m.title, summary: m.body }],
+          certificate: true,
+          published: true,
+          order: order++,
+        },
+      });
+    }
+    payload.logger.info(`[visgrow] Created ${academyModules.length} skills courses.`);
+  } catch (err) {
+    payload.logger.warn(
+      `[visgrow] Skills courses setup skipped: ${err instanceof Error ? err.message.split("\n")[0] : "unknown error"}`,
+    );
+  }
+}
+
+/**
  * Makes sure the free scorecard is linked from the main menu.
  *
  * The navigation is stored in the database and the saved copy wins over the
@@ -503,6 +557,7 @@ export async function runCorrections(payload: Payload) {
     }
 
     await ensureAcademy(payload);
+    await ensureSkillsCourses(payload);
 
     if (total > 0) {
       payload.logger.info(
