@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import BuyButton from "@/components/BuyButton";
 
 /**
  * "Price being confirmed" is an internal note, and it was being shown to
@@ -60,9 +62,12 @@ const fieldBase =
 export default function SignupFlow({
   preselect,
   prices = {},
+  payable = {},
 }: {
   preselect?: string;
   prices?: Record<string, string>;
+  /** Program slugs that can be paid for online right now. */
+  payable?: Record<string, boolean>;
 }) {
   const priceFor = (p: (typeof programs)[number]) =>
     (p.slug && prices[p.slug]) || p.fallbackPrice;
@@ -180,12 +185,51 @@ export default function SignupFlow({
                   </span>
                   <span className="block text-[13px] text-brand-sub">{p.blurb}</span>
                 </span>
-                <span className="shrink-0 text-[14px] font-extrabold text-brand-purple">
-                  {priceFor(p)}
+                <span className="shrink-0 text-right">
+                  <span className="block text-[14px] font-extrabold text-brand-purple">{priceFor(p)}</span>
+                  {p.slug && payable[p.slug] && (
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-[#13804f]">
+                      Pay online
+                    </span>
+                  )}
                 </span>
               </button>
             ))}
+
+            <Link
+              href="/academy/courses"
+              className="group flex items-center justify-between gap-4 rounded-[14px] border-[1.5px] border-dashed border-brand-purple px-5 py-4 transition-all hover:-translate-y-0.5 hover:bg-brand-lavender"
+            >
+              <span>
+                <span className="block text-[15px] font-extrabold text-brand-purple">
+                  Skills courses, one at a time
+                </span>
+                <span className="block text-[13px] text-brand-sub">
+                  Communication, teamwork, interviews and more. Buy 5, get 1 free.
+                </span>
+              </span>
+              <span className="shrink-0 text-[13px] font-extrabold text-[#13804f]">Pay online →</span>
+            </Link>
           </div>
+        </div>
+      )}
+
+      {step === 2 && chosen?.slug && payable[chosen.slug] && (
+        <div className="mb-8 rounded-[16px] border-2 border-brand-purple bg-brand-lavender p-6">
+          <p className="mb-1 text-[12px] font-extrabold uppercase tracking-[1.5px] text-brand-pink">
+            Ready to go?
+          </p>
+          <h3 className="mb-4 text-[20px] text-[var(--color-ink)]">
+            Pay now and get access straight away.
+          </h3>
+          <BuyButton
+            programSlug={chosen.slug}
+            label={`Pay for ${chosen.name}`}
+            price={prices[chosen.slug] || undefined}
+          />
+          <p className="mt-5 border-t border-brand-purple/20 pt-4 text-center text-[13px] font-semibold text-brand-sub">
+            Rather talk to someone first? Fill in the form below instead.
+          </p>
         </div>
       )}
 
@@ -281,11 +325,15 @@ export default function SignupFlow({
             disabled={status === "submitting"}
             className="mt-7 w-full rounded-[10px] bg-brand-gradient py-4 text-[15px] font-extrabold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
           >
-            {status === "submitting" ? "Sending…" : "Confirm & get started"}
+            {status === "submitting"
+              ? "Sending…"
+              : chosen?.slug && payable[chosen.slug]
+                ? "Send us a question instead"
+                : "Confirm & get started"}
           </button>
 
           <p className="mt-3.5 text-center text-[12px] text-brand-sub">
-            No payment taken now. We&apos;ll confirm everything with you first.
+            This form sends us a question. No payment is taken here.
           </p>
         </form>
       )}

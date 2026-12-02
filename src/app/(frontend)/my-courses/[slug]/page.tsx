@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentStudent } from "@/lib/lms-auth";
 import { getPublishedCourse, hasCourse } from "@/lib/short-courses";
-import { doneIn, courseKey } from "@/lib/progress";
+import { doneIn, courseKey, finishedKey, getProgress } from "@/lib/progress";
 import ProgressBar from "@/components/ProgressBar";
 
 export const metadata: Metadata = {
@@ -28,7 +28,11 @@ export default async function MyCoursePage({
   if (!hasCourse(student, course)) redirect("/my-courses");
 
   const lessons = course.lessons ?? [];
+  // One lesson: skip the list and open it, so video, task, resources and quiz
+  // are all in one place.
+  if (lessons.length === 1) redirect(`/my-courses/${course.slug}/1`);
   const doneSet = doneIn(student, courseKey(course.slug ?? ""));
+  const finishedAt = getProgress(student)[finishedKey(course.slug ?? "")]?.[0];
   const doneCount = lessons.filter((_, i) => doneSet.has(i + 1)).length;
 
   return (
@@ -55,6 +59,19 @@ export default async function MyCoursePage({
 
       <section className="bg-brand-lavender pb-20 pt-8">
         <div className="mx-auto max-w-[1000px] px-6 lg:px-10">
+          {finishedAt && course.certificate !== false && (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[16px] border-2 border-brand-purple bg-white p-6">
+              <p className="text-[16px] font-extrabold text-[var(--color-ink)]">
+                🎓 You&apos;ve finished this course.
+              </p>
+              <Link
+                href={`/my-courses/${course.slug}/certificate`}
+                className="rounded-full bg-brand-gradient px-6 py-3 text-[14px] font-extrabold text-white"
+              >
+                View my certificate →
+              </Link>
+            </div>
+          )}
           {lessons.length === 0 ? (
             <p className="rounded-[16px] bg-white p-8 text-center text-[15px] text-brand-sub">
               The lessons are being added. We&apos;ll email you when they&apos;re ready.

@@ -4,7 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentStudent } from "@/lib/lms-auth";
 import { getPublishedCourse, hasCourse } from "@/lib/short-courses";
 import { getSiteSettings } from "@/lib/cms";
-import { doneIn, courseKey } from "@/lib/progress";
+import { doneIn, courseKey, quizKey, finishedKey, getProgress } from "@/lib/progress";
+import { usableQuestions, QUIZ_PASS } from "@/lib/quiz";
+import LessonQuiz from "@/components/LessonQuiz";
 import LearnComplete from "@/components/LearnComplete";
 
 export const metadata: Metadata = {
@@ -40,6 +42,10 @@ export default async function CourseLessonPage({
     (settings?.lessonNoVideoBody ?? "").trim() ||
     "It will appear here as soon as it's ready. In the meantime, the task below is a good place to start.";
   const resources = lesson.resources ?? [];
+  const questions = usableQuestions(lesson);
+  const quizPassed = doneIn(student, quizKey(course.slug ?? slug)).has(n);
+  const finishedAt = getProgress(student)[finishedKey(course.slug ?? slug)]?.[0];
+  const isLast = n === lessons.length;
 
   return (
     <article className="bg-brand-lavender pb-20">
@@ -115,15 +121,43 @@ export default async function CourseLessonPage({
           </section>
         )}
 
+        {questions.length > 0 && (
+          <LessonQuiz
+            courseSlug={course.slug ?? slug}
+            number={n}
+            questions={questions.map((q) => ({
+              question: q.question,
+              options: (q.options ?? []).map((o) => o.text),
+            }))}
+            alreadyPassed={quizPassed}
+            passPercent={Math.round(QUIZ_PASS * 100)}
+          />
+        )}
+
         <LearnComplete
+          locked={questions.length > 0 && !quizPassed}
           area="course"
           courseSlug={course.slug ?? slug}
           number={n}
           noun="Lesson"
           initiallyDone={doneIn(student, courseKey(course.slug ?? slug)).has(n)}
-          nextHref={n < lessons.length ? `/my-courses/${course.slug}/${n + 1}` : `/my-courses/${course.slug}`}
-          nextLabel={n < lessons.length ? "Next lesson" : "Back to the course"}
+          nextHref={n < lessons.length ? `/my-courses/${course.slug}/${n + 1}` : "/my-courses"}
+          nextLabel={n < lessons.length ? "Next lesson" : "Back to my courses"}
         />
+
+        {isLast && finishedAt && course.certificate !== false && (
+          <section className="mt-6 rounded-[18px] border-2 border-brand-purple bg-white p-7 text-center lg:p-8">
+            <p className="mb-1 text-[28px]" aria-hidden="true">🎓</p>
+            <h2 className="mb-2 text-[22px] text-[var(--color-ink)]">You&apos;ve finished the course.</h2>
+            <p className="mb-5 text-[14.5px] text-brand-sub">Your certificate is ready.</p>
+            <Link
+              href={`/my-courses/${course.slug}/certificate`}
+              className="inline-block rounded-full bg-brand-gradient px-8 py-3.5 text-[15px] font-extrabold text-white"
+            >
+              View my certificate →
+            </Link>
+          </section>
+        )}
 
         <div className="mt-10 flex justify-between gap-4 text-[14px] font-bold">
           {n > 1 ? (

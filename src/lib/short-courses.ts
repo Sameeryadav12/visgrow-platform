@@ -1,6 +1,7 @@
 import { getPayload } from "payload";
 import config from "@payload-config";
 import type { ShortCourse, Student } from "@/payload-types";
+import { priceToCents } from "@/lib/stripe";
 
 /**
  * Reads for the short-courses feature.
@@ -44,6 +45,25 @@ export async function getPublishedCourse(
   }
 }
 
+/**
+ * Can this course be bought right now?
+ *
+ * A course with no video yet shows "Coming soon" instead of a Buy button, so
+ * nobody pays for something that isn't there. Mustafa can override this per
+ * course in the admin.
+ */
+export function courseIsReady(course: ShortCourse): boolean {
+  if (course.isFree) return true;
+  if (course.sellBeforeReady) return true;
+  return (course.lessons ?? []).some((l) => Boolean(l.youtubeId));
+}
+
+/** The price in cents, or null when the course can't be sold. */
+export function courseCents(course: ShortCourse): number | null {
+  if (course.isFree) return null;
+  return priceToCents(course.price);
+}
+
 /** The ids of the short courses a student has. */
 export function studentCourseIds(student: Student): (number | string)[] {
   return (student.courses ?? []).map((c) => (typeof c === "object" ? c.id : c));
@@ -82,5 +102,4 @@ export async function getStudentCourses(student: Student): Promise<ShortCourse[]
   }
 }
 
-/** "$199" -> 19900. Same rules as program prices. */
-export { priceToCents } from "@/lib/stripe";
+export { priceToCents };

@@ -46,7 +46,7 @@ export default function PortalNav({
   ];
 
   return (
-    <header className="bg-brand-gradient text-white">
+    <header className="bg-brand-gradient text-white print:hidden">
       <div className="mx-auto flex max-w-[1000px] items-center justify-between gap-4 px-6 pt-5 lg:px-10">
         <Link href="/portal" aria-label="Visgrow, your portal" className="shrink-0">
           <Image

@@ -4,6 +4,7 @@ import config from "@payload-config";
 import type Stripe from "stripe";
 import { stripe, formatAud } from "@/lib/stripe";
 import { getSiteUrl } from "@/lib/site-url";
+import { sendOrderConfirmation } from "@/lib/email";
 import type { Student } from "@/payload-types";
 
 export const runtime = "nodejs";
@@ -71,7 +72,13 @@ export async function POST(request: Request) {
         ).toLowerCase();
         const name = session.customer_details?.name ?? email.split("@")[0] ?? "Unknown";
         const slug = session.metadata?.programSlug ?? "";
-        const courseSlug = session.metadata?.courseSlug ?? "";
+        // One course (older sessions) or several (a bundle).
+        const courseSlugs = [
+          ...(session.metadata?.courseSlugs ?? "").split(","),
+          session.metadata?.courseSlug ?? "",
+        ]
+          .map((c) => c.trim())
+          .filter(Boolean);
         const programTitle = session.metadata?.programTitle ?? "Visgrow program";
         const amount = session.amount_total ?? 0;
 
@@ -81,16 +88,16 @@ export async function POST(request: Request) {
         const asId = (v: string | number | undefined) =>
           typeof v === "number" ? v : v ? Number(v) : undefined;
 
-        // A short course, if that is what was bought.
-        const courseFound = courseSlug
+        // The short courses, if that is what was bought.
+        const courseFound = courseSlugs.length
           ? await payload.find({
               collection: "short-courses",
-              where: { slug: { equals: courseSlug } },
-              limit: 1,
+              where: { slug: { in: courseSlugs } },
+              limit: 50,
               depth: 0,
             })
           : { docs: [] as { id: number; title?: string }[] };
-        const course = courseFound.docs[0];
+        const boughtCourseIds = courseFound.docs.map((c) => asId(c.id)!).filter(Boolean);
 
         const [programs, enquiries, students] = await Promise.all([
           slug
@@ -149,9 +156,12 @@ export async function POST(request: Request) {
                 startDate: isAccelerator ? new Date().toISOString() : null,
                 status: "active",
                 programs: program?.id ? [asId(program.id)!] : [],
-                courses: course?.id ? [asId(course.id)!] : [],
+                courses: boughtCourseIds,
                 enquiry: asId(enquiry?.id),
                 notes: "Signed up automatically after paying online.",
+                // The order confirmation below already carries the sign-in
+                // button; a second "welcome" email would just be noise.
+                sendWelcome: false,
               },
             });
             studentId = asId(created.id);
@@ -172,9 +182,9 @@ export async function POST(request: Request) {
             const ownedCourses = (existing.courses ?? []).map((c) =>
               typeof c === "object" ? c.id : c,
             );
-            const courseId = asId(course?.id);
-            if (courseId && !ownedCourses.includes(courseId)) {
-              patch.courses = [...ownedCourses, courseId];
+            const mergedCourses = [...new Set([...ownedCourses, ...boughtCourseIds])];
+            if (mergedCourses.length !== ownedCourses.length) {
+              patch.courses = mergedCourses;
             }
             if (isAccelerator && !existing.startDate) {
               patch.startDate = new Date().toISOString();
@@ -212,6 +222,31 @@ export async function POST(request: Request) {
               typeof session.payment_intent === "string" ? session.payment_intent : undefined,
           },
         });
+
+        // The friendly confirmation, with the Stripe invoice linked. Never
+        // allowed to fail the webhook: the payment is already recorded.
+        if (email) {
+          try {
+            let invoiceUrl: string | null = null;
+            if (typeof session.invoice === "string") {
+              const inv = await stripe.invoices.retrieve(session.invoice);
+              invoiceUrl = inv.hosted_invoice_url ?? null;
+            }
+            const lines = courseFound.docs.length
+              ? courseFound.docs.map((c) => c.title ?? "Short course")
+              : [programTitle];
+            await sendOrderConfirmation({
+              name,
+              email,
+              items: lines,
+              amount: formatAud(amount),
+              invoiceUrl,
+              learnerPath: courseFound.docs.length ? "/my-courses" : "/portal",
+            });
+          } catch (err) {
+            console.error("[visgrow:stripe] order confirmation failed:", err);
+          }
+        }
 
         // Move the lead along, and log it in their history.
         if (enquiry?.id) {

@@ -12,6 +12,8 @@ export default function LearnComplete({
   initiallyDone,
   nextHref,
   nextLabel,
+  locked = false,
+  lockedMessage,
 }: {
   area: "academy" | "course";
   courseSlug?: string;
@@ -20,6 +22,9 @@ export default function LearnComplete({
   initiallyDone: boolean;
   nextHref?: string;
   nextLabel?: string;
+  /** True when a quiz must be passed first. */
+  locked?: boolean;
+  lockedMessage?: string;
 }) {
   const router = useRouter();
   const [done, setDone] = useState(initiallyDone);
@@ -86,12 +91,17 @@ export default function LearnComplete({
           </p>
           <button
             onClick={toggle}
-            disabled={saving}
-            className="rounded-full bg-brand-gradient px-8 py-3.5 text-[15px] font-extrabold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+            disabled={saving || locked}
+            className="rounded-full bg-brand-gradient px-8 py-3.5 text-[15px] font-extrabold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {saving ? "Saving…" : `Mark ${noun.toLowerCase()} ${number} complete`}
           </button>
         </>
+      )}
+      {locked && !done && (
+        <p className="mt-4 text-[13px] font-semibold text-brand-sub">
+          {lockedMessage ?? "Pass the quiz above to finish this lesson."}
+        </p>
       )}
       {failed && (
         <p className="mt-4 text-[13px] font-semibold text-brand-pink">

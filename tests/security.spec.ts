@@ -63,6 +63,19 @@ test.describe("the paid program", () => {
     await expect(page).toHaveURL(/\/sign-in/);
   });
 
+  test("certificates, quizzes and progress need a sign-in", async ({ page, request }) => {
+    await page.goto("/my-courses/anything/certificate");
+    await expect(page).toHaveURL(/\/sign-in/);
+    const quiz = await request.post("/api/lms/quiz", {
+      data: { courseSlug: "x", number: 1, answers: [] },
+    });
+    expect(quiz.status()).toBe(401);
+    const prog = await request.post("/api/lms/learn-progress", {
+      data: { area: "academy", number: 1 },
+    });
+    expect(prog.status()).toBe(401);
+  });
+
   test("short courses need a sign-in", async ({ page }) => {
     for (const path of ["/my-courses", "/my-courses/anything", "/my-courses/anything/1"]) {
       await page.goto(path);
@@ -130,6 +143,13 @@ test.describe("payments", () => {
   test("a made-up program cannot be bought", async ({ request }) => {
     const res = await request.post("/api/checkout", {
       data: { programSlug: "free-everything-please" },
+    });
+    expect([404, 503, 429]).toContain(res.status());
+  });
+
+  test("a made-up course cannot be bought, alone or in a bundle", async ({ request }) => {
+    const res = await request.post("/api/checkout", {
+      data: { courseSlugs: ["not-a-real-course", "another-fake-one"] },
     });
     expect([404, 503, 429]).toContain(res.status());
   });

@@ -129,6 +129,56 @@ export const ShortCourses: CollectionConfig = {
       fields: [{ name: "item", label: "Point", type: "text", required: true }],
     },
     {
+      type: "collapsible",
+      label: "Sales page (pain → why it matters → benefits → what happens if you ignore it → results → how it works)",
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name: "painPoint",
+          label: "1 · The pain",
+          type: "textarea",
+          admin: { description: "What your customer is struggling with right now, in their own words." },
+        },
+        {
+          name: "whyItMatters",
+          label: "2 · Why it matters",
+          type: "textarea",
+          admin: { description: "Why this skill decides whether they get hired, promoted or respected." },
+        },
+        {
+          name: "benefits",
+          label: "3 · Benefits of taking this course",
+          type: "array",
+          labels: { singular: "Benefit", plural: "Benefits" },
+          fields: [{ name: "item", label: "Benefit", type: "text", required: true }],
+        },
+        {
+          name: "consequences",
+          label: "4 · What happens if they ignore this skill",
+          type: "array",
+          labels: { singular: "Consequence", plural: "Consequences" },
+          fields: [{ name: "item", label: "Consequence", type: "text", required: true }],
+        },
+        {
+          name: "results",
+          label: "5 · Results or an example",
+          type: "textarea",
+          admin: { description: "What changes for someone who does the work. A short example is ideal." },
+        },
+        {
+          name: "howItWorks",
+          label: "6 · How it works",
+          type: "array",
+          labels: { singular: "Step", plural: "Steps" },
+          admin: { description: "Leave empty to use the standard three steps." },
+          fields: [
+            { name: "title", label: "Step", type: "text", required: true },
+            { name: "text", label: "What happens", type: "text" },
+          ],
+        },
+      ],
+    },
+    {
       name: "lessons",
       label: "Lessons",
       type: "array",
@@ -173,7 +223,53 @@ export const ShortCourses: CollectionConfig = {
             { name: "url", label: "Link address", type: "text", required: true },
           ],
         },
+        {
+          name: "quiz",
+          label: "Quiz",
+          type: "array",
+          labels: { singular: "Question", plural: "Questions" },
+          admin: {
+            description:
+              "Optional. If you add questions, the student must pass (70%) before they can finish this lesson.",
+          },
+          fields: [
+            { name: "question", label: "Question", type: "text", required: true },
+            {
+              name: "options",
+              label: "Answers",
+              type: "array",
+              minRows: 2,
+              maxRows: 6,
+              labels: { singular: "Answer", plural: "Answers" },
+              fields: [
+                { name: "text", label: "Answer", type: "text", required: true },
+                { name: "correct", label: "This is the right answer", type: "checkbox", defaultValue: false },
+              ],
+            },
+            {
+              name: "explanation",
+              label: "Why (shown after they answer)",
+              type: "text",
+            },
+          ],
+        },
       ],
+    },
+    {
+      name: "certificate",
+      label: "Give a certificate when they finish",
+      type: "checkbox",
+      defaultValue: true,
+    },
+    {
+      name: "sellBeforeReady",
+      label: "Allow sales before a video is added",
+      type: "checkbox",
+      defaultValue: false,
+      admin: {
+        description:
+          "Normally a course shows 'Coming soon' until at least one lesson has a video. Tick this to sell it anyway.",
+      },
     },
     {
       name: "published",

@@ -5,7 +5,8 @@ import { stripe, priceToCents } from "@/lib/stripe";
 import { callerKey, rateLimit } from "@/lib/rate-limit";
 import { ACCELERATOR_COMING_SOON } from "@/lib/site-config";
 import { getSiteUrl } from "@/lib/site-url";
-import { getPublishedCourse } from "@/lib/short-courses";
+import { getPublishedCourse, courseIsReady, courseCents } from "@/lib/short-courses";
+import { priceBundle } from "@/lib/bundle";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,68 +40,96 @@ export async function POST(request: Request) {
   }
 
   let slug = "";
-  let courseSlug = "";
+  let courseSlugs: string[] = [];
   let email = "";
   try {
     const body = await request.json();
     slug = String(body.programSlug ?? "").trim();
-    courseSlug = String(body.courseSlug ?? "").trim();
+    const many = Array.isArray(body.courseSlugs) ? body.courseSlugs : [];
+    const one = body.courseSlug ? [body.courseSlug] : [];
+    // De-duplicated and capped, so nobody can build a giant basket.
+    courseSlugs = [...new Set([...one, ...many].map((v) => String(v).trim()).filter(Boolean))].slice(0, 20);
     email = String(body.email ?? "").trim().toLowerCase();
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  if (!slug && !courseSlug) {
+  if (!slug && !courseSlugs.length) {
     return NextResponse.json({ error: "No program selected." }, { status: 422 });
   }
 
-  // ---- A short course. The price comes from the saved course, never from
-  // the browser, and only published, paid courses can be bought.
-  if (courseSlug) {
+  // ---- One or more short courses. Prices come from the saved courses, never
+  // from the browser, and the bundle saving is worked out here too.
+  if (courseSlugs.length) {
     try {
-      const course = await getPublishedCourse(courseSlug);
-      if (!course) {
-        return NextResponse.json({ error: "We couldn't find that course." }, { status: 404 });
+      const courses = [];
+      for (const cs of courseSlugs) {
+        const course = await getPublishedCourse(cs);
+        if (!course) {
+          return NextResponse.json({ error: "We couldn't find one of those courses." }, { status: 404 });
+        }
+        if (course.isFree) {
+          return NextResponse.json(
+            { error: `${course.title} is free. Sign up for it instead.` },
+            { status: 409 },
+          );
+        }
+        if (!courseIsReady(course)) {
+          return NextResponse.json(
+            { error: `${course.title} isn't open for enrolment yet.` },
+            { status: 409 },
+          );
+        }
+        const cents = courseCents(course);
+        if (!cents) {
+          return NextResponse.json(
+            { error: `${course.title} doesn't have a price yet. Please get in touch.` },
+            { status: 409 },
+          );
+        }
+        courses.push({ course, cents });
       }
-      if (course.isFree) {
-        return NextResponse.json(
-          { error: "This course is free. Sign up for it instead." },
-          { status: 409 },
-        );
-      }
-      const courseAmount = priceToCents(course.price);
-      if (!courseAmount) {
-        return NextResponse.json(
-          { error: "This course doesn't have a price yet. Please get in touch." },
-          { status: 409 },
-        );
-      }
+
+      const offer = priceBundle(
+        courses.map((c) => ({ key: c.course.slug ?? String(c.course.id), cents: c.cents })),
+      );
 
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
         payment_method_types: ["card"],
         customer_email: email || undefined,
-        line_items: [
-          {
+        line_items: courses.map(({ course, cents }) => {
+          const isFree = offer.free.has(course.slug ?? String(course.id));
+          return {
             quantity: 1,
             price_data: {
               currency: "aud",
-              unit_amount: courseAmount,
+              // The free one stays on the invoice at $0, so the customer can
+              // see exactly what the offer gave them.
+              unit_amount: isFree ? 0 : cents,
               product_data: {
-                name: course.title,
+                name: isFree ? `${course.title} (free with your bundle)` : course.title,
                 description: course.tagline || undefined,
               },
             },
-          },
-        ],
+          };
+        }),
         metadata: {
-          courseSlug: course.slug ?? "",
-          courseId: String(course.id),
-          programTitle: course.title,
+          courseSlugs: courses.map((c) => c.course.slug ?? "").join(","),
+          programTitle: courses.map((c) => c.course.title).join(", ").slice(0, 480),
         },
         success_url: `${SITE}/payment/thank-you?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${SITE}/academy/courses/${course.slug}?payment=cancelled`,
-        invoice_creation: { enabled: true },
+        cancel_url:
+          courses.length === 1
+            ? `${SITE}/academy/courses/${courses[0].course.slug}?payment=cancelled`
+            : `${SITE}/academy/courses?payment=cancelled`,
+        invoice_creation: {
+          enabled: true,
+          invoice_data: {
+            description: "Visgrow Academy — thank you for your order.",
+            footer: "Questions? Reply to your confirmation email or call 1300 891 365.",
+          },
+        },
         consent_collection: { terms_of_service: "required" },
         custom_text: {
           terms_of_service_acceptance: {
