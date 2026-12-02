@@ -28,6 +28,7 @@ export default function CourseCatalogue({ courses }: { courses: CatalogueCourse[
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
 
   const chosen = useMemo(
     () => courses.filter((c) => picked.includes(c.slug) && c.cents),
@@ -62,10 +63,34 @@ export default function CourseCatalogue({ courses }: { courses: CatalogueCourse[
 
   const next = untilNextFree(chosen.length);
 
+  const q = query.trim().toLowerCase();
+  const shown = q
+    ? courses.filter((c) => `${c.title} ${c.tagline}`.toLowerCase().includes(q))
+    : courses;
+
   return (
     <div>
+      <div className="mb-8">
+        <label htmlFor="course-search" className="sr-only">Search courses</label>
+        <input
+          id="course-search"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search courses, e.g. interview, resume, teamwork"
+          className="w-full max-w-[520px] rounded-full border-[1.5px] border-[var(--color-line)] bg-white px-6 py-3.5 text-[14.5px] outline-none transition-colors focus:border-brand-purple"
+        />
+      </div>
+
+      {shown.length === 0 && (
+        <p className="rounded-[16px] bg-white p-8 text-center text-[14.5px] text-brand-sub">
+          No course matches &ldquo;{query}&rdquo;. Try a different word, or{" "}
+          <Link href="/contact" className="font-bold text-brand-purple underline">tell us what you need</Link>.
+        </p>
+      )}
+
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {courses.map((c) => {
+        {shown.map((c) => {
           const on = picked.includes(c.slug);
           const isFree = offer.free.has(c.slug);
           return (
@@ -86,9 +111,7 @@ export default function CourseCatalogue({ courses }: { courses: CatalogueCourse[
               <h3 className="mb-2 text-[21px] leading-snug text-[var(--color-ink)]">{c.title}</h3>
               {c.tagline && <p className="mb-4 text-[14px] leading-[1.6] text-brand-sub">{c.tagline}</p>}
               <p className="mb-5 mt-auto text-[12.5px] font-semibold text-brand-sub">
-                {[c.duration, c.lessons ? `${c.lessons} lesson${c.lessons === 1 ? "" : "s"}` : ""]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {c.duration || (c.free ? "Self-paced" : "Self-paced · task · quiz · certificate")}
               </p>
 
               <div className="flex flex-col gap-2.5">
@@ -107,9 +130,12 @@ export default function CourseCatalogue({ courses }: { courses: CatalogueCourse[
                   </button>
                 )}
                 {!c.free && !c.ready && (
-                  <span className="rounded-[10px] bg-[#fff4e5] py-3.5 text-center text-[13px] font-extrabold text-[#a15c00]">
-                    Coming soon
-                  </span>
+                  <Link
+                    href="/contact"
+                    className="rounded-[10px] bg-[#fff4e5] py-3.5 text-center text-[13px] font-extrabold text-[#a15c00] transition-colors hover:bg-[#ffe9c7]"
+                  >
+                    Coming soon · Tell me when it&apos;s ready
+                  </Link>
                 )}
                 <Link
                   href={`/academy/courses/${c.slug}`}

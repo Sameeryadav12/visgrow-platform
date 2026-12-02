@@ -115,7 +115,20 @@ export default async function CataloguePage({
                     )}
                   </div>
                   <h3 className="mb-2 text-[24px] leading-snug text-[var(--color-ink)]">{p.title}</h3>
-                  {p.tagline && <p className="mb-5 text-[15px] leading-[1.65] text-brand-sub">{p.tagline}</p>}
+                  {p.tagline && <p className="mb-4 text-[15px] leading-[1.65] text-brand-sub">{p.tagline}</p>}
+                  {(p.includes ?? []).filter((i) => i.item).length > 0 && (
+                    <ul className="mb-6 flex flex-col gap-2">
+                      {(p.includes ?? [])
+                        .filter((i) => i.item)
+                        .slice(0, 3)
+                        .map((i) => (
+                          <li key={i.item} className="flex gap-2.5 text-[13.5px] leading-snug text-[var(--color-ink)]">
+                            <span className="font-black text-[#1cae6f]" aria-hidden="true">✓</span>
+                            {i.item}
+                          </li>
+                        ))}
+                    </ul>
+                  )}
                   <div className="mt-auto flex flex-wrap gap-3">
                     <Link
                       href={`/get-started?program=${GET_STARTED_KEY[slug]}`}

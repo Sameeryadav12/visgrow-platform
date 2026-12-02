@@ -486,6 +486,17 @@ async function ensureCatalogueLink(payload: Payload) {
     const nav = await payload.findGlobal({ slug: "navigation", depth: 0 });
     const items = nav?.items;
     if (!Array.isArray(items)) return;
+
+    // Repair: an earlier version of this step wrote a menu containing only
+    // "Catalogue" when no menu had been saved yet, which hid every other link.
+    // An empty saved menu means "use the built-in one", which already has it.
+    if (items.length <= 1) {
+      if (items.length === 1 && /catalogue/i.test(String(items[0]?.label ?? ""))) {
+        await payload.updateGlobal({ slug: "navigation", data: { items: [] } });
+        payload.logger.info("[visgrow] Repaired the menu (restored the full built-in menu).");
+      }
+      return;
+    }
     if (JSON.stringify(items).includes("/catalogue")) return;
 
     const academy = items.find((i) => /academy/i.test(String(i?.label ?? "")));
@@ -502,6 +513,26 @@ async function ensureCatalogueLink(payload: Payload) {
     payload.logger.info("[visgrow] Added the catalogue to the menu.");
   } catch (err) {
     payload.logger.error({ err }, "[visgrow] Could not add the catalogue link");
+  }
+}
+
+/** Adds "Course Catalogue" to the Academy column of a saved footer, if there is one. */
+async function ensureCatalogueFooterLink(payload: Payload) {
+  try {
+    const footer = await payload.findGlobal({ slug: "footer", depth: 0 });
+    const columns = footer?.columns;
+    if (!Array.isArray(columns) || columns.length === 0) return;
+    if (JSON.stringify(columns).includes("/catalogue")) return;
+
+    const academy = columns.find((c) => /academy/i.test(String(c?.title ?? "")));
+    if (!academy || !Array.isArray(academy.links)) return;
+    academy.links.unshift({ label: "Course Catalogue", href: "/catalogue" });
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await payload.updateGlobal({ slug: "footer", data: { columns } as any });
+    payload.logger.info("[visgrow] Added the catalogue to the footer.");
+  } catch (err) {
+    payload.logger.error({ err }, "[visgrow] Could not add the catalogue to the footer");
   }
 }
 
@@ -532,6 +563,7 @@ export async function runCorrections(payload: Payload) {
     await applyNovemberProgramUpdates(payload);
     await ensureScorecardLink(payload);
     await ensureCatalogueLink(payload);
+    await ensureCatalogueFooterLink(payload);
     await ensureContactEmail(payload);
 
     // Home page copy
