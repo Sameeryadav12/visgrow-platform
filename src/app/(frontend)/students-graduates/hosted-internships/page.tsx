@@ -274,6 +274,14 @@ export default async function HostedInternshipsPage() {
               </div>
             ))}
           </div>
+          <div className="mt-8 flex justify-center">
+            <Link
+              href="/get-started?program=internship"
+              className="rounded-xl bg-brand-purple px-8 py-4 text-[15px] font-extrabold text-white transition-transform hover:-translate-y-1"
+            >
+              Get started
+            </Link>
+          </div>
         </div>
       </section>
 
