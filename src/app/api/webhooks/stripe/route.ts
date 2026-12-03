@@ -5,6 +5,7 @@ import type Stripe from "stripe";
 import { stripe, formatAud } from "@/lib/stripe";
 import { getSiteUrl } from "@/lib/site-url";
 import { sendOrderConfirmation } from "@/lib/email";
+import { newLoginToken, loginTokenExpiry } from "@/lib/lms-auth";
 import type { Student } from "@/payload-types";
 
 export const runtime = "nodejs";
@@ -227,6 +228,18 @@ export async function POST(request: Request) {
         // allowed to fail the webhook: the payment is already recorded.
         if (email) {
           try {
+            // A one-time, 24-hour sign-in link for the email, so a new
+            // customer lands in their portal in one click.
+            let signInUrl: string | undefined;
+            if (studentId) {
+              const token = newLoginToken();
+              await payload.update({
+                collection: "students",
+                id: studentId,
+                data: { loginToken: token, loginTokenExpires: loginTokenExpiry(24 * 60) },
+              });
+              signInUrl = `${SITE}/api/lms/verify?token=${token}`;
+            }
             let invoiceUrl: string | null = null;
             if (typeof session.invoice === "string") {
               const inv = await stripe.invoices.retrieve(session.invoice);
@@ -242,6 +255,7 @@ export async function POST(request: Request) {
               amount: formatAud(amount),
               invoiceUrl,
               learnerPath: courseFound.docs.length ? "/my-courses" : "/portal",
+              signInUrl,
             });
           } catch (err) {
             console.error("[visgrow:stripe] order confirmation failed:", err);

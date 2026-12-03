@@ -28,8 +28,8 @@ const sign = (value: string) =>
 /** A random, unguessable one-time token for the email link. */
 export const newLoginToken = () => crypto.randomBytes(32).toString("hex");
 
-export const loginTokenExpiry = () =>
-  new Date(Date.now() + LINK_MINUTES * 60_000).toISOString();
+export const loginTokenExpiry = (minutes: number = LINK_MINUTES) =>
+  new Date(Date.now() + minutes * 60_000).toISOString();
 
 /** cookie value = studentId.expiryMs.signature */
 function makeSession(studentId: string | number): string {
@@ -136,7 +136,12 @@ export function hasAcceleratorAccess(
   programSlugs: string[],
 ): boolean {
   if (programSlugs.some((s) => ACCELERATOR_SLUGS.includes(s))) return true;
-  const nothingRecorded = !student.programs || student.programs.length === 0;
+  // Only genuinely old records are grandfathered: nothing recorded at all,
+  // programs or short courses. A student who signed up for a free short course
+  // is not an Accelerator customer, whatever their start date says.
+  const nothingRecorded =
+    (!student.programs || student.programs.length === 0) &&
+    (!student.courses || student.courses.length === 0);
   return nothingRecorded && Boolean(student.startDate);
 }
 

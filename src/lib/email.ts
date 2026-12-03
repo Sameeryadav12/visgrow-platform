@@ -345,6 +345,7 @@ export async function sendOrderConfirmation({
   invoiceUrl,
   receiptUrl,
   learnerPath,
+  signInUrl,
 }: {
   name: string;
   email: string;
@@ -354,6 +355,8 @@ export async function sendOrderConfirmation({
   receiptUrl?: string | null;
   /** Where to send them first, e.g. "/my-courses". */
   learnerPath: string;
+  /** A one-time link that signs them straight in, so there is nothing to type. */
+  signInUrl?: string;
 }) {
   if (!resend) {
     console.warn(`[visgrow:portal] No RESEND_API_KEY. Order confirmation skipped for ${email}.`);
@@ -373,13 +376,16 @@ export async function sendOrderConfirmation({
       <ul style="margin:0 0 14px;padding-left:20px;color:#241a33;font-size:15px;line-height:1.5">${list}</ul>
       <p style="margin:0 0 18px;color:#241a33;font-size:15px"><strong>Total paid: ${esc(amount)}</strong></p>
       <p style="margin:0 0 22px;color:#241a33;font-size:15px;line-height:1.65">
-        There's no password. Open your portal, enter this email address, and we'll send you a sign-in link.
+        Click below to go straight in. There's no password to make.
       </p>
-      <p style="margin:0 0 22px">
-        <a href="${siteUrl}/sign-in"
+      <p style="margin:0 0 10px">
+        <a href="${signInUrl || `${siteUrl}/sign-in`}"
            style="display:inline-block;padding:14px 28px;border-radius:999px;background:linear-gradient(90deg,#6918dc,#b625b9,#e94b6c,#f6a83d);color:#fff;font:800 15px system-ui;text-decoration:none">
-          Open my portal
+          Open my ${learnerPath === "/my-courses" ? "courses" : "portal"}
         </a>
+      </p>
+      <p style="margin:0 0 22px;color:#5c5470;font-size:12.5px;line-height:1.6">
+        This button works once and lasts 24 hours. After that, go to ${siteUrl}/sign-in and we'll email you a fresh link.
       </p>
       ${
         docLink
