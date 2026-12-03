@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Floating helpers, bottom-left:
@@ -17,10 +17,25 @@ export default function BackToTop() {
   const [visible, setVisible] = useState(false);
   const [origin, setOrigin] = useState<number | null>(null);
 
+  // Where the jump started, and whether the page has since moved away from it.
+  // The button must only disappear once they are back near the start AFTER
+  // having left it — otherwise the first scroll tick of the jump itself
+  // (still near the start) would hide it immediately.
+  const originRef = useRef<number | null>(null);
+  const leftRef = useRef(false);
+
   useEffect(() => {
     const onScroll = () => {
       setVisible(window.scrollY > 600);
-      setOrigin((o) => (o !== null && Math.abs(window.scrollY - o) < 120 ? null : o));
+      const o = originRef.current;
+      if (o === null) return;
+      const d = Math.abs(window.scrollY - o);
+      if (d >= 300) leftRef.current = true;
+      else if (leftRef.current && d < 120) {
+        originRef.current = null;
+        leftRef.current = false;
+        setOrigin(null);
+      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -52,7 +67,14 @@ export default function BackToTop() {
         /* ignore */
       }
       // Only offer "Back" when the jump actually moved them somewhere else.
-      if (Math.abs(el.getBoundingClientRect().top) > 200) setOrigin(from);
+      // (Measured from the target's page position, since smooth scrolling
+      // has barely started at this point.)
+      const targetTop = el.getBoundingClientRect().top + window.scrollY;
+      if (Math.abs(targetTop - from) > 300) {
+        originRef.current = from;
+        leftRef.current = false;
+        setOrigin(from);
+      }
     };
     document.addEventListener("click", onClick, true);
 
@@ -65,6 +87,8 @@ export default function BackToTop() {
   const goBack = () => {
     if (origin === null) return;
     window.scrollTo({ top: origin, behavior: "smooth" });
+    originRef.current = null;
+    leftRef.current = false;
     setOrigin(null);
   };
 
