@@ -138,7 +138,7 @@ export default function PartnerEnquiryForm({
 
       {status === "error" && (
         <p className="mt-4 rounded-[10px] bg-[#fff5f7] p-3.5 text-[13px] font-semibold text-brand-pink">
-          Something went wrong. Try again, or email hello@visgrowinternships.com.au directly.
+          Something went wrong. Try again, or email admin@visgrow.com.au directly.
         </p>
       )}
 

@@ -132,7 +132,7 @@ export default async function AcademyPage() {
   const settings = await getSiteSettings();
   const phone = settings?.phone || "1300 891 365";
   const phoneHref = `tel:${phone.replace(/\s/g, "")}`;
-  const email = settings?.email || "hello@visgrowinternships.com.au";
+  const email = settings?.email || "admin@visgrow.com.au";
   const address = settings?.address || "45 Pirie Street, Adelaide SA";
   return (
     <>
@@ -164,16 +164,16 @@ export default async function AcademyPage() {
 
               <div className="flex flex-wrap gap-4">
                 <Link
-                  href="#workshops"
+                  href="/catalogue#skills"
                   className="rounded-xl bg-white px-8 py-4 text-[15px] font-extrabold text-brand-purple shadow-[0_14px_32px_rgba(0,0,0,0.22)] transition-transform hover:-translate-y-1"
                 >
-                  See the workshops →
+                  Browse the courses →
                 </Link>
                 <Link
                   href="#book"
                   className="rounded-xl border-2 border-white/70 px-8 py-4 text-[15px] font-extrabold text-white transition-all hover:-translate-y-1 hover:bg-white/15"
                 >
-                  Book a workshop
+                  Workshops for teams
                 </Link>
               </div>
             </div>

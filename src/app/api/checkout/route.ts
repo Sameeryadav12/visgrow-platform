@@ -4,6 +4,7 @@ import config from "@payload-config";
 import { stripe, priceToCents } from "@/lib/stripe";
 import { callerKey, rateLimit } from "@/lib/rate-limit";
 import { ACCELERATOR_COMING_SOON } from "@/lib/site-config";
+import { getReadyDayCount, ACCELERATOR_TOTAL_DAYS } from "@/lib/cms";
 import { getSiteUrl } from "@/lib/site-url";
 import { getPublishedCourse, courseIsReady, courseCents } from "@/lib/short-courses";
 import { priceBundle } from "@/lib/bundle";
@@ -122,7 +123,7 @@ export async function POST(request: Request) {
         cancel_url:
           courses.length === 1
             ? `${SITE}/academy/courses/${courses[0].course.slug}?payment=cancelled`
-            : `${SITE}/academy/courses?payment=cancelled`,
+            : `${SITE}/catalogue?payment=cancelled`,
         invoice_creation: {
           enabled: true,
           invoice_data: {
@@ -164,7 +165,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "We couldn't find that program." }, { status: 404 });
     }
 
-    if (slug === "14-day-accelerator" && ACCELERATOR_COMING_SOON) {
+    if (
+      slug === "14-day-accelerator" &&
+      (ACCELERATOR_COMING_SOON || (await getReadyDayCount()) < ACCELERATOR_TOTAL_DAYS)
+    ) {
       return NextResponse.json(
         { error: "The 14-Day Career Accelerator is coming soon. Register your interest and we'll let you know." },
         { status: 409 },

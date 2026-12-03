@@ -127,7 +127,7 @@ export default async function EmployersPage() {
   const settings = await getSiteSettings();
   const phone = settings?.phone || "1300 891 365";
   const phoneHref = `tel:${phone.replace(/\s/g, "")}`;
-  const email = settings?.email || "hello@visgrowinternships.com.au";
+  const email = settings?.email || "admin@visgrow.com.au";
   const address = settings?.address || "45 Pirie Street, Adelaide SA";
   return (
     <>

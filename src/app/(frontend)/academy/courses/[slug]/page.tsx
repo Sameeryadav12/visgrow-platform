@@ -48,7 +48,7 @@ export default async function CoursePage({ params }: Params) {
           <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-semibold text-white/70">
             <Link href="/" className="hover:text-white">Home</Link>
             <span className="mx-2" aria-hidden="true">/</span>
-            <Link href="/academy/courses" className="hover:text-white">Catalogue</Link>
+            <Link href="/catalogue" className="hover:text-white">Catalogue</Link>
             <span className="mx-2" aria-hidden="true">/</span>
             <span className="text-white">{course.title}</span>
           </nav>
@@ -195,7 +195,7 @@ export default async function CoursePage({ params }: Params) {
                 <BuyButton courseSlug={course.slug ?? ""} label="Buy this course" />
                 <p className="mt-4 rounded-[10px] bg-white p-3.5 text-center text-[12.5px] font-semibold leading-relaxed text-brand-sub">
                   Buy {BUNDLE_BUY} courses, get {BUNDLE_FREE} free.{" "}
-                  <Link href="/academy/courses" className="font-extrabold text-brand-purple underline underline-offset-2">
+                  <Link href="/catalogue#skills" className="font-extrabold text-brand-purple underline underline-offset-2">
                     Build your bundle
                   </Link>
                 </p>

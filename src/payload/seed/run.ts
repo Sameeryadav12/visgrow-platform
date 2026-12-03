@@ -62,7 +62,7 @@ export async function runSeed(payload: Payload) {
       slug: "site-settings",
       data: {
         phone: "1300 891 365",
-        email: "hello@visgrowinternships.com.au",
+        email: "admin@visgrow.com.au",
         address: "45 Pirie Street, Adelaide SA",
         masterclassChapters: seedMasterclassChapters,
         audiencePopupEnabled: true,

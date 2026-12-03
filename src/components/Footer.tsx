@@ -30,6 +30,7 @@ const columns = [
   {
     title: "Academy",
     links: [
+      { label: "Course Catalogue", href: "/catalogue" },
       { label: "Skills Development", href: "/academy/skills-development" },
       { label: "Workshop Packages & Pricing", href: "/academy#pricing" },
       { label: "Book a Workshop", href: "/academy#book" },
@@ -61,7 +62,7 @@ export default async function Footer() {
   const blurb = cms?.blurb || defaultBlurb;
   const phone = settings?.phone || "1300 891 365";
   const phoneHref = `tel:${phone.replace(/\s/g, "")}`;
-  const email = settings?.email || "hello@visgrowinternships.com.au";
+  const email = settings?.email || "admin@visgrow.com.au";
   const legalLine = cms?.legalLine || "Adelaide, South Australia";
 
   return (

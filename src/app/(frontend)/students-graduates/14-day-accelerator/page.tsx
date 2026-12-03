@@ -110,7 +110,9 @@ export default async function AcceleratorPage() {
   const price = (program?.price ?? "").trim();
   // Recorded program: only offer instant paid access once all 14 days exist.
   const readyDays = await getReadyDayCount();
-  const canStartToday = !ACCELERATOR_COMING_SOON && readyDays >= ACCELERATOR_TOTAL_DAYS;
+  // Coming soon until all 14 days exist, or while paused by hand.
+  const comingSoon = ACCELERATOR_COMING_SOON || readyDays < ACCELERATOR_TOTAL_DAYS;
+  const canStartToday = !comingSoon;
   const cms_pains = list(copy?.pain?.items, pains);
   const cms_benefits = list(copy?.benefits?.items, benefits);
   const cms_consequences = texts(copy?.consequences?.items, consequences);
@@ -130,7 +132,7 @@ export default async function AcceleratorPage() {
               <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/15 px-4 py-2 text-[12px] font-extrabold uppercase tracking-[1.5px]">
                 Signature Program
               </span>
-              {ACCELERATOR_COMING_SOON && (
+              {comingSoon && (
                 <span className="mb-6 ml-3 inline-flex items-center rounded-full bg-white px-4 py-2 text-[12px] font-extrabold uppercase tracking-[1.5px] text-brand-purple">
                   Coming Soon!
                 </span>
@@ -408,7 +410,7 @@ export default async function AcceleratorPage() {
                 href="/get-started?program=accelerator"
                 className="rounded-xl bg-white px-9 py-4 text-[15px] font-extrabold text-brand-purple shadow-[0_16px_36px_rgba(0,0,0,0.3)] transition-transform hover:-translate-y-1"
               >
-                {ACCELERATOR_COMING_SOON
+                {comingSoon
                   ? `Coming Soon! Register your interest${price ? ` — ${price}` : ""}`
                   : `Join the next intake${price ? ` — ${price}` : ""}`}
               </Link>
@@ -417,7 +419,7 @@ export default async function AcceleratorPage() {
 
           {!canStartToday && (
             <p className="mt-5 text-[13.5px] leading-relaxed text-white/75">
-              {ACCELERATOR_COMING_SOON
+              {comingSoon
                 ? "The 14-Day Career Accelerator is coming soon. Register your interest and we'll tell you the moment it opens. You won't pay anything until then."
                 : "Places are taken one intake at a time so every day gets proper attention. Tell us you're interested and we'll confirm your start date before you pay anything."}
             </p>

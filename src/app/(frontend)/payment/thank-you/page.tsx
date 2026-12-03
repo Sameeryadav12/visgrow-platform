@@ -26,6 +26,7 @@ export default async function ThankYouPage({
   let name = "";
   let programName = "";
   let paid = false;
+  let isCourse = false;
 
   if (stripe && sessionId) {
     try {
@@ -33,6 +34,7 @@ export default async function ThankYouPage({
       paid = session.payment_status === "paid";
       name = session.customer_details?.name?.split(" ")[0] ?? "";
       programName = session.metadata?.programTitle ?? "";
+      isCourse = Boolean(session.metadata?.courseSlugs || session.metadata?.courseSlug);
     } catch {
       // A bad or expired id just means we show the generic version.
     }
@@ -72,7 +74,25 @@ export default async function ThankYouPage({
           </h2>
 
           <ol className="flex flex-col gap-3.5">
-            {isAccelerator ? (
+            {isCourse ? (
+              <>
+                <li className="flex gap-3 text-[14.5px] leading-relaxed text-brand-sub">
+                  <span className="font-black text-brand-purple">1.</span>
+                  Check your email. Your order confirmation and tax invoice are
+                  on their way.
+                </li>
+                <li className="flex gap-3 text-[14.5px] leading-relaxed text-brand-sub">
+                  <span className="font-black text-brand-purple">2.</span>
+                  Go to the sign-in page, enter this same email address, and
+                  we&apos;ll send you a link. No password needed.
+                </li>
+                <li className="flex gap-3 text-[14.5px] leading-relaxed text-brand-sub">
+                  <span className="font-black text-brand-purple">3.</span>
+                  Open <strong>My courses</strong>, watch each lesson, do the
+                  task, pass the quiz and download your certificate.
+                </li>
+              </>
+            ) : isAccelerator ? (
               <>
                 <li className="flex gap-3 text-[14.5px] leading-relaxed text-brand-sub">
                   <span className="font-black text-brand-purple">1.</span>
@@ -114,12 +134,12 @@ export default async function ThankYouPage({
         </div>
 
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          {isAccelerator && (
+          {(isAccelerator || isCourse) && (
             <Link
               href="/sign-in"
               className="rounded-full bg-brand-gradient px-7 py-3.5 text-[14.5px] font-extrabold text-white"
             >
-              Open my program
+              {isCourse ? "Open my courses" : "Open my program"}
             </Link>
           )}
           <Link

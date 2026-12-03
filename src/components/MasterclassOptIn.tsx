@@ -92,7 +92,7 @@ export default function MasterclassOptIn() {
       )}
       {status === "error" && (
         <p className="mt-3 text-[12.5px] font-semibold text-[#F6A83D]">
-          Something went wrong. Try again, or email hello@visgrowinternships.com.au
+          Something went wrong. Try again, or email admin@visgrow.com.au
         </p>
       )}
 

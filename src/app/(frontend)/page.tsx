@@ -316,7 +316,7 @@ export default async function Home() {
   const settings = await getSiteSettings();
   const phone = settings?.phone || "1300 891 365";
   const phoneHref = `tel:${phone.replace(/\s/g, "")}`;
-  const email = settings?.email || "hello@visgrowinternships.com.au";
+  const email = settings?.email || "admin@visgrow.com.au";
   const address = settings?.address || "45 Pirie Street, Adelaide SA";
   // Content comes from the CMS. The arrays above are the fallback, so the
   // page renders correctly before the CMS is seeded and stays up if the
