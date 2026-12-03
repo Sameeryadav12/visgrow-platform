@@ -77,8 +77,12 @@ export default function SignupFlow({
   const [situation, setSituation] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "done" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [askFirst, setAskFirst] = useState(false);
 
   const chosen = programs.find((p) => p.key === program);
+  // Where they can pay online, paying is the main path and the question form
+  // stays tucked away, so the team isn't handed a form to chase for every sale.
+  const canPay = Boolean(chosen?.slug && payable[chosen.slug]);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -216,9 +220,21 @@ export default function SignupFlow({
 
       {step === 2 && chosen?.slug && payable[chosen.slug] && (
         <div className="mb-8 rounded-[16px] border-2 border-brand-purple bg-brand-lavender p-6">
-          <p className="mb-1 text-[12px] font-extrabold uppercase tracking-[1.5px] text-brand-pink">
-            Ready to go?
-          </p>
+          <div className="mb-1 flex items-center justify-between gap-3">
+            <p className="text-[12px] font-extrabold uppercase tracking-[1.5px] text-brand-pink">
+              Ready to go?
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setStep(1);
+                setAskFirst(false);
+              }}
+              className="text-[12.5px] font-bold text-brand-purple underline underline-offset-2"
+            >
+              Change program
+            </button>
+          </div>
           <h3 className="mb-4 text-[20px] text-[var(--color-ink)]">
             Pay now and get access straight away.
           </h3>
@@ -227,13 +243,22 @@ export default function SignupFlow({
             label={`Pay for ${chosen.name}`}
             price={prices[chosen.slug] || undefined}
           />
-          <p className="mt-5 border-t border-brand-purple/20 pt-4 text-center text-[13px] font-semibold text-brand-sub">
-            Rather talk to someone first? Fill in the form below instead.
-          </p>
+          {!askFirst && (
+            <p className="mt-5 border-t border-brand-purple/20 pt-4 text-center text-[13px] text-brand-sub">
+              Have a question first?{" "}
+              <button
+                type="button"
+                onClick={() => setAskFirst(true)}
+                className="font-bold text-brand-purple underline underline-offset-2"
+              >
+                Ask us instead
+              </button>
+            </p>
+          )}
         </div>
       )}
 
-      {step === 2 && (
+      {step === 2 && (!canPay || askFirst) && (
         <form onSubmit={submit} noValidate>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-brand-lavender px-5 py-3.5">
             <span className="text-[13.5px] font-bold text-[var(--color-ink)]">
