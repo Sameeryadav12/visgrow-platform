@@ -74,6 +74,7 @@ export interface Config {
     'student-documents': StudentDocument;
     lessons: Lesson;
     'academy-modules': AcademyModule;
+    'course-files': CourseFile;
     'page-copy': PageCopy;
     programs: Program;
     'short-courses': ShortCourse;
@@ -96,6 +97,7 @@ export interface Config {
     'student-documents': StudentDocumentsSelect<false> | StudentDocumentsSelect<true>;
     lessons: LessonsSelect<false> | LessonsSelect<true>;
     'academy-modules': AcademyModulesSelect<false> | AcademyModulesSelect<true>;
+    'course-files': CourseFilesSelect<false> | CourseFilesSelect<true>;
     'page-copy': PageCopySelect<false> | PageCopySelect<true>;
     programs: ProgramsSelect<false> | ProgramsSelect<true>;
     'short-courses': ShortCoursesSelect<false> | ShortCoursesSelect<true>;
@@ -455,10 +457,17 @@ export interface ShortCourse {
         youtubeId?: string | null;
         durationMinutes?: number | null;
         task?: string | null;
+        /**
+         * Documents and links for this module. Students see them on the lesson page. Upload a file or paste a link.
+         */
         resources?:
           | {
               title: string;
-              url: string;
+              /**
+               * Or upload a file below instead.
+               */
+              url?: string | null;
+              file?: (number | null) | CourseFile;
               id?: string | null;
             }[]
           | null;
@@ -497,6 +506,31 @@ export interface ShortCourse {
   order?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * Worksheets, templates and guides for your courses. Upload here, then attach to a lesson or module under Downloads & links.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "course-files".
+ */
+export interface CourseFile {
+  id: number;
+  /**
+   * So you can find it again, e.g. 'Resume checklist (Module 1)'.
+   */
+  title?: string | null;
+  prefix?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * Every payment taken through the website. Written automatically by Stripe — these can't be edited, so they stay trustworthy.
@@ -657,7 +691,7 @@ export interface Lesson {
          * Or upload a file below instead.
          */
         url?: string | null;
-        file?: (number | null) | Media;
+        file?: (number | null) | CourseFile;
         id?: string | null;
       }[]
     | null;
@@ -671,61 +705,6 @@ export interface Lesson {
   published?: boolean | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * Photos, logos and images used anywhere on the site.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  /**
-   * Describe the image for screen readers and search engines. E.g. 'Mustafa Kadir speaking at a workshop'.
-   */
-  alt: string;
-  /**
-   * Optional photographer or source credit.
-   */
-  credit?: string | null;
-  prefix?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-  sizes?: {
-    thumbnail?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    card?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    hero?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
 }
 /**
  * The modules people on the Skills Development program see in their Academy area. Add a video and a task to each one.
@@ -757,10 +736,17 @@ export interface AcademyModule {
    * What they should do after watching.
    */
   task?: string | null;
+  /**
+   * Documents and links for this module. Upload a file or paste a link.
+   */
   resources?:
     | {
         title: string;
-        url: string;
+        /**
+         * Or upload a file below instead.
+         */
+        url?: string | null;
+        file?: (number | null) | CourseFile;
         id?: string | null;
       }[]
     | null;
@@ -1097,6 +1083,61 @@ export interface Testimonial {
   createdAt: string;
 }
 /**
+ * Photos, logos and images used anywhere on the site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Describe the image for screen readers and search engines. E.g. 'Mustafa Kadir speaking at a workshop'.
+   */
+  alt: string;
+  /**
+   * Optional photographer or source credit.
+   */
+  credit?: string | null;
+  prefix?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    hero?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
  * Organisations shown in the scrolling logo strip. Only include ones you can evidence — a wrong claim here is a legal problem, not a design one.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1206,6 +1247,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'academy-modules';
         value: number | AcademyModule;
+      } | null)
+    | ({
+        relationTo: 'course-files';
+        value: number | CourseFile;
       } | null)
     | ({
         relationTo: 'page-copy';
@@ -1451,12 +1496,32 @@ export interface AcademyModulesSelect<T extends boolean = true> {
     | {
         title?: T;
         url?: T;
+        file?: T;
         id?: T;
       };
   coachNote?: T;
   published?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "course-files_select".
+ */
+export interface CourseFilesSelect<T extends boolean = true> {
+  title?: T;
+  prefix?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1686,6 +1751,7 @@ export interface ShortCoursesSelect<T extends boolean = true> {
           | {
               title?: T;
               url?: T;
+              file?: T;
               id?: T;
             };
         quiz?:

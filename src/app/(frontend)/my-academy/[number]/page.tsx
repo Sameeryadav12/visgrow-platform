@@ -11,6 +11,7 @@ import {
 import { getSiteSettings } from "@/lib/cms";
 import { doneIn, academyKey } from "@/lib/progress";
 import LearnComplete from "@/components/LearnComplete";
+import ResourceList from "@/components/ResourceList";
 
 export const metadata: Metadata = {
   title: "Skills Development | Visgrow Academy",
@@ -41,7 +42,7 @@ export default async function AcademyModulePage({
       and: [{ number: { equals: number } }, { published: { equals: true } }],
     },
     limit: 1,
-    depth: 0,
+    depth: 1, // so uploaded resource files carry their URL
   });
   const mod = docs[0];
   if (!mod) notFound();
@@ -127,26 +128,7 @@ export default async function AcademyModulePage({
           </section>
         )}
 
-        {resources.length > 0 && (
-          <section className="mt-6 rounded-[18px] bg-white p-7 lg:p-8">
-            <h2 className="mb-4 text-[20px] text-[var(--color-ink)]">Downloads &amp; links</h2>
-            <ul className="flex flex-col gap-2.5">
-              {resources.map((r, i) => (
-                <li key={r.id ?? i}>
-                  <a
-                    href={r.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-3 rounded-[10px] border-[1.5px] border-[var(--color-line)] px-4 py-3.5 text-[14px] font-semibold text-[var(--color-ink)] transition-colors hover:border-brand-purple hover:text-brand-purple"
-                  >
-                    <span aria-hidden="true">📎</span>
-                    {r.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <ResourceList resources={resources} />
 
         <LearnComplete
           area="academy"
