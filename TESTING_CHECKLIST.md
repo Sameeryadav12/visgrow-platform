@@ -2,7 +2,7 @@
 
 Legend: [x] tested and passing   [ ] needs a check on the live Preview or Production (needs real Stripe, real email, or a browser)
 
-Server-level tests were run against a production build with a real Postgres database: 104 checks, 0 failures. Plus `npm test` (Playwright, 98 tests) run on your machine.
+Server-level tests were run against a production build with a real Postgres database: 112 checks, 0 failures. Please also run `npm test` (Playwright) on your machine.
 
 ## 1. Pages and links
 - [x] All 22 public pages load (home, catalogue, get started, academy, 4 program pages, employers, education partners, resources, about, contact, masterclass, scorecard, sign-in, 3 legal pages, sitemap, robots)
