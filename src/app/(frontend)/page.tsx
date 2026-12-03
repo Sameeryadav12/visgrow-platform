@@ -347,8 +347,26 @@ export default async function Home() {
         href: p.pageUrl ?? "/get-started",
         cta: p.ctaLabel ?? "See what's included →",
         feat: Boolean(p.featured),
+        badge: (p.badgeLabel ?? "").trim() || "Signature Program",
       }))
-    : plans;
+    : plans.map((p) => ({ ...p, badge: "Signature Program" }));
+
+  // The comparison table follows the same spotlight Mustafa sets in the admin.
+  const compareSlugs: Record<string, string> = {
+    gap: "career-strategy-gap-analysis",
+    accel: "14-day-accelerator",
+    coaching: "career-coaching",
+    intern: "hosted-internships",
+  };
+  const compareColsLive = compareCols.map((c) => {
+    const prog = cmsPrograms.find((p) => p.slug === compareSlugs[c.key]);
+    if (!cmsPrograms.length) return { ...c, badge: "Signature program" };
+    return {
+      ...c,
+      feat: Boolean(prog?.featured),
+      badge: (prog?.badgeLabel ?? "").trim() || "Signature program",
+    };
+  });
 
   const stories = cmsTestimonials.length
     ? cmsTestimonials.map((t) => ({
@@ -1008,7 +1026,7 @@ export default async function Home() {
                   <th scope="col" className="px-5 py-5 font-extrabold text-[var(--color-ink)]">
                     &nbsp;
                   </th>
-                  {compareCols.map((c) => (
+                  {compareColsLive.map((c) => (
                     <th
                       key={c.key}
                       scope="col"
@@ -1026,7 +1044,7 @@ export default async function Home() {
                       </span>
                       {c.feat && (
                         <span className="mt-2 inline-block rounded-full bg-brand-gradient px-2.5 py-1 text-[9.5px] font-extrabold uppercase tracking-wider text-white">
-                          Signature program
+                          {c.badge}
                         </span>
                       )}
                     </th>
@@ -1049,7 +1067,7 @@ export default async function Home() {
                       <td
                         key={j}
                         className={`px-5 py-4 ${
-                          compareCols[j].feat
+                          compareColsLive[j].feat
                             ? "font-semibold text-[var(--color-ink)]"
                             : "text-brand-sub"
                         }`}
@@ -1115,7 +1133,7 @@ export default async function Home() {
               >
                 {p.feat && (
                   <span className="absolute -top-3.5 left-7 rounded-full bg-brand-gradient px-3.5 py-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-white">
-                    Signature Program
+                    {p.badge}
                   </span>
                 )}
                 <h3 className="mb-1.5 text-[21px] text-[var(--color-ink)]">{p.name}</h3>

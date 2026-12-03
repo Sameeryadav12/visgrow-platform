@@ -282,9 +282,13 @@ export interface Program {
    */
   ctaLabel?: string | null;
   /**
-   * Highlight this card as the most popular option.
+   * Puts a badge on this program on the home page, the comparison table and its own page. Tick it on the one you want to spotlight.
    */
   featured?: boolean | null;
+  /**
+   * Shown on the badge, e.g. "Most popular" or "Signature Program". Leave empty for "Signature Program".
+   */
+  badgeLabel?: string | null;
   /**
    * Lower numbers appear first.
    */
@@ -1624,6 +1628,7 @@ export interface ProgramsSelect<T extends boolean = true> {
   pageUrl?: T;
   ctaLabel?: T;
   featured?: T;
+  badgeLabel?: T;
   order?: T;
   updatedAt?: T;
   createdAt?: T;

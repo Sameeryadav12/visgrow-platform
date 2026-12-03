@@ -143,7 +143,18 @@ export const Programs: CollectionConfig = {
       label: "Highlight this one",
       admin: {
         position: "sidebar",
-        description: "Highlight this card as the most popular option.",
+        description:
+          "Puts a badge on this program on the home page, the comparison table and its own page. Tick it on the one you want to spotlight.",
+      },
+    },
+    {
+      name: "badgeLabel",
+      type: "text",
+      label: "Badge text",
+      admin: {
+        position: "sidebar",
+        condition: (data) => Boolean(data?.featured),
+        description: 'Shown on the badge, e.g. "Most popular" or "Signature Program". Leave empty for "Signature Program".',
       },
     },
     {

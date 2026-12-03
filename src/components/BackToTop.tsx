@@ -40,8 +40,9 @@ export default function BackToTop() {
       const el = document.getElementById(decodeURIComponent(url.hash.slice(1)));
       if (!el) return;
 
+      // preventDefault makes Next's Link skip its own (first-click-only)
+      // handling, while menu-closing onClick handlers still run.
       e.preventDefault();
-      e.stopPropagation();
       const from = window.scrollY;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
