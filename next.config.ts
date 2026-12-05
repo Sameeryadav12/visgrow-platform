@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [390, 640, 828, 1080, 1280, 1920],
+    // Photos and logos uploaded in the admin live in Vercel Blob. Without this
+    // Next refuses to show any image from there.
+    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
   },
 
   poweredByHeader: false,
