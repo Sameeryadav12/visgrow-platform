@@ -36,6 +36,7 @@ export const Lessons: CollectionConfig = {
           revalidatePath("/students-graduates/14-day-accelerator");
           revalidatePath("/get-started");
           revalidatePath("/catalogue");
+          revalidatePath("/"); // pricing cards and comparison table
         } catch {
           // Not running inside the website.
         }
