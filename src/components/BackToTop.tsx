@@ -92,13 +92,16 @@ export default function BackToTop() {
     setOrigin(null);
   };
 
+  // One stack for both buttons. They used to be positioned separately, and the
+  // "raise above the sticky bar" rule moved both to the same spot, so they
+  // sat on top of each other.
   return (
-    <>
+    <div className="floating-el pointer-events-none fixed bottom-6 left-6 z-[90] flex flex-col items-start gap-3">
       {origin !== null && (
         <button
           onClick={goBack}
           aria-label="Back to where you were"
-          className="floating-el fixed bottom-20 left-6 z-[90] flex items-center gap-2 rounded-full bg-brand-purple px-5 py-3 text-[13.5px] font-extrabold text-white shadow-[0_10px_28px_rgba(36,26,51,0.28)] transition-all hover:-translate-y-1 animate-[fadeIn_.2s_ease]"
+          className="pointer-events-auto flex items-center gap-2 rounded-full bg-brand-purple px-5 py-3 text-[13.5px] font-extrabold text-white shadow-[0_10px_28px_rgba(36,26,51,0.28)] transition-all hover:-translate-y-1 animate-[fadeIn_.2s_ease]"
         >
           <span aria-hidden="true">←</span> Back
         </button>
@@ -107,13 +110,13 @@ export default function BackToTop() {
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Back to top"
-          className="floating-el fixed bottom-6 left-6 z-[90] flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-purple border-2 border-[var(--color-line)] shadow-[0_10px_28px_rgba(36,26,51,0.16)] transition-all hover:-translate-y-1 hover:border-brand-purple animate-[fadeIn_.2s_ease]"
+          className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-purple border-2 border-[var(--color-line)] shadow-[0_10px_28px_rgba(36,26,51,0.16)] transition-all hover:-translate-y-1 hover:border-brand-purple animate-[fadeIn_.2s_ease]"
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path d="M8 13V3M8 3L3 8M8 3l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
       )}
-    </>
+    </div>
   );
 }

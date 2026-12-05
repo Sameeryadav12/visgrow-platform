@@ -14,8 +14,11 @@ import {
   getFaqs,
   getPrograms,
   getTestimonials,
+  getReadyDayCount,
+  ACCELERATOR_TOTAL_DAYS,
   logoSrc,
 } from "@/lib/cms";
+import { ACCELERATOR_COMING_SOON } from "@/lib/site-config";
 import { getHomeCopy, homeDefaults, pick, pickList } from "@/lib/home-copy";
 import { FaqSchema, OrganisationSchema } from "@/components/StructuredData";
 
@@ -337,19 +340,30 @@ export default async function Home() {
         name: l.name,
       }));
 
+  // The Accelerator opens by itself once all 14 days have videos. From then on
+  // the "Coming Soon!" wording must disappear without anyone editing it.
+  const acceleratorOpen =
+    !ACCELERATOR_COMING_SOON && (await getReadyDayCount()) >= ACCELERATOR_TOTAL_DAYS;
+  const noSoon = (note: string) =>
+    acceleratorOpen && /coming soon/i.test(note) ? "14 days" : note;
+
   const pricing = cmsPrograms.length
     ? cmsPrograms.map((p) => ({
         name: p.title,
         sub: p.tagline ?? "",
         price: p.price ?? "",
-        period: p.priceNote ?? "",
+        period: p.slug === "14-day-accelerator" ? noSoon(p.priceNote ?? "") : p.priceNote ?? "",
         features: (p.includes ?? []).map((f) => f.item),
         href: p.pageUrl ?? "/get-started",
         cta: p.ctaLabel ?? "See what's included →",
         feat: Boolean(p.featured),
         badge: (p.badgeLabel ?? "").trim() || "Signature Program",
       }))
-    : plans.map((p) => ({ ...p, badge: "Signature Program" }));
+    : plans.map((p) => ({
+        ...p,
+        period: p.name.includes("Accelerator") ? noSoon(p.period) : p.period,
+        badge: "Signature Program",
+      }));
 
   // The comparison table follows the same spotlight Mustafa sets in the admin.
   const compareSlugs: Record<string, string> = {
@@ -360,9 +374,12 @@ export default async function Home() {
   };
   const compareColsLive = compareCols.map((c) => {
     const prog = cmsPrograms.find((p) => p.slug === compareSlugs[c.key]);
-    if (!cmsPrograms.length) return { ...c, badge: "Signature program" };
+    const price =
+      c.key === "accel" && acceleratorOpen ? c.price.replace(/\s*·\s*Coming Soon!/i, " · 14 days") : c.price;
+    if (!cmsPrograms.length) return { ...c, price, badge: "Signature program" };
     return {
       ...c,
+      price,
       feat: Boolean(prog?.featured),
       badge: (prog?.badgeLabel ?? "").trim() || "Signature program",
     };
