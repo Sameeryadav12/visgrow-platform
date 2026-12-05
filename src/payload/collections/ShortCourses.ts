@@ -233,10 +233,20 @@ export const ShortCourses: CollectionConfig = {
           name: "resources",
           label: "Downloads & links",
           type: "array",
-          labels: { singular: "Link", plural: "Links" },
+          labels: { singular: "Resource", plural: "Resources" },
+          admin: {
+            description:
+              "Documents and links for this module. Students see them on the lesson page. Upload a file or paste a link.",
+          },
           fields: [
             { name: "title", label: "What it is", type: "text", required: true },
-            { name: "url", label: "Link address", type: "text", required: true },
+            {
+              name: "url",
+              label: "Link address",
+              type: "text",
+              admin: { description: "Or upload a file below instead." },
+            },
+            { name: "file", label: "Or upload a document", type: "upload", relationTo: "course-files" },
           ],
         },
         {

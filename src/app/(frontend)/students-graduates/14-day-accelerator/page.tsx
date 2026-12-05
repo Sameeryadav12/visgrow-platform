@@ -129,9 +129,11 @@ export default async function AcceleratorPage() {
 
           <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
             <div>
-              <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/15 px-4 py-2 text-[12px] font-extrabold uppercase tracking-[1.5px]">
-                Signature Program
-              </span>
+              {(program ? Boolean(program.featured) : true) && (
+                <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/15 px-4 py-2 text-[12px] font-extrabold uppercase tracking-[1.5px]">
+                  {(program?.badgeLabel ?? "").trim() || "Signature Program"}
+                </span>
+              )}
               {comingSoon && (
                 <span className="mb-6 ml-3 inline-flex items-center rounded-full bg-white px-4 py-2 text-[12px] font-extrabold uppercase tracking-[1.5px] text-brand-purple">
                   Coming Soon!

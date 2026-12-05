@@ -43,6 +43,7 @@ export async function POST(request: Request) {
   let slug = "";
   let courseSlugs: string[] = [];
   let email = "";
+  let agreed = false;
   try {
     const body = await request.json();
     slug = String(body.programSlug ?? "").trim();
@@ -51,8 +52,18 @@ export async function POST(request: Request) {
     // De-duplicated and capped, so nobody can build a giant basket.
     courseSlugs = [...new Set([...one, ...many].map((v) => String(v).trim()).filter(Boolean))].slice(0, 20);
     email = String(body.email ?? "").trim().toLowerCase();
+    agreed = body.agreedToTerms === true;
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  // Nobody pays without agreeing to the Terms and Refund Policy. The button is
+  // disabled until the box is ticked, and the server checks it as well.
+  if (!agreed) {
+    return NextResponse.json(
+      { error: "Please agree to the Terms and Refund Policy before paying." },
+      { status: 400 },
+    );
   }
 
   if (!slug && !courseSlugs.length) {
@@ -118,6 +129,7 @@ export async function POST(request: Request) {
         metadata: {
           courseSlugs: courses.map((c) => c.course.slug ?? "").join(","),
           programTitle: courses.map((c) => c.course.title).join(", ").slice(0, 480),
+          termsAccepted: "yes",
         },
         success_url: `${SITE}/payment/thank-you?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url:
@@ -214,6 +226,7 @@ export async function POST(request: Request) {
         programSlug: slug,
         programId: String(program.id),
         programTitle: program.title,
+        termsAccepted: "yes",
       },
       success_url: `${SITE}/payment/thank-you?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE}${program.pageUrl ?? "/"}?payment=cancelled`,

@@ -159,8 +159,8 @@ export const Lessons: CollectionConfig = {
                 {
                   name: "file",
                   type: "upload",
-                  relationTo: "media",
-                  label: "Or upload a file",
+                  relationTo: "course-files",
+                  label: "Or upload a document",
                 },
               ],
             },

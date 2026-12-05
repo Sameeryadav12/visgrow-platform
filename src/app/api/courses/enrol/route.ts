@@ -91,6 +91,8 @@ export async function POST(request: Request) {
           status: "active",
           programs: [],
           courses: [course.id],
+          // No Accelerator clock: this person only has a short course.
+          startDate: null,
           // We send our own sign-in email below, so skip the generic welcome.
           sendWelcome: false,
           loginToken: token,

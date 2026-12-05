@@ -166,7 +166,7 @@ export default async function GapAnalysisPage() {
                   href="/get-started?program=gap"
                   className="rounded-xl bg-white px-8 py-4 text-[15px] font-extrabold text-brand-purple shadow-[0_14px_32px_rgba(0,0,0,0.22)] transition-transform hover:-translate-y-1"
                 >
-                  Book My Gap Analysis
+                  {canPayOnline ? "Book and pay online" : "Book My Gap Analysis"}
                 </Link>
                 <Link
                   href="#whats-included"
@@ -300,6 +300,25 @@ export default async function GapAnalysisPage() {
               This session is for the people who&apos;ve been applying for
               months without a straight answer as to why it isn&apos;t working.
             </p>
+          </div>
+
+          {/* The visitor jumped here from the hero, so the buy option must be
+              right here too, not a scroll away. */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+            {canPayOnline ? (
+              <BuyButton
+                programSlug="career-strategy-gap-analysis"
+                label="Book and pay now"
+                price={price}
+              />
+            ) : (
+              <Link
+                href="/get-started?program=gap"
+                className="rounded-xl bg-brand-purple px-8 py-4 text-[15px] font-extrabold text-white transition-transform hover:-translate-y-1"
+              >
+                Book My Gap Analysis
+              </Link>
+            )}
           </div>
         </div>
       </section>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { stripe } from "@/lib/stripe";
+import SendLinkButton from "@/components/SendLinkButton";
 
 export const metadata: Metadata = {
   title: "Thank you | Visgrow",
@@ -27,12 +28,14 @@ export default async function ThankYouPage({
   let programName = "";
   let paid = false;
   let isCourse = false;
+  let email = "";
 
   if (stripe && sessionId) {
     try {
       const session = await stripe.checkout.sessions.retrieve(sessionId);
       paid = session.payment_status === "paid";
       name = session.customer_details?.name?.split(" ")[0] ?? "";
+      email = (session.customer_details?.email ?? session.customer_email ?? "").toLowerCase();
       programName = session.metadata?.programTitle ?? "";
       isCourse = Boolean(session.metadata?.courseSlugs || session.metadata?.courseSlug);
     } catch {
@@ -83,8 +86,8 @@ export default async function ThankYouPage({
                 </li>
                 <li className="flex gap-3 text-[14.5px] leading-relaxed text-brand-sub">
                   <span className="font-black text-brand-purple">2.</span>
-                  Go to the sign-in page, enter this same email address, and
-                  we&apos;ll send you a link. No password needed.
+                  Click the button below, or the button in your confirmation
+                  email, to go straight in. No password needed.
                 </li>
                 <li className="flex gap-3 text-[14.5px] leading-relaxed text-brand-sub">
                   <span className="font-black text-brand-purple">3.</span>
@@ -134,14 +137,17 @@ export default async function ThankYouPage({
         </div>
 
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          {(isAccelerator || isCourse) && (
-            <Link
-              href="/sign-in"
-              className="rounded-full bg-brand-gradient px-7 py-3.5 text-[14.5px] font-extrabold text-white"
-            >
-              {isCourse ? "Open my courses" : "Open my program"}
-            </Link>
-          )}
+          {(isAccelerator || isCourse) &&
+            (paid && email ? (
+              <SendLinkButton email={email} />
+            ) : (
+              <Link
+                href="/sign-in"
+                className="rounded-full bg-brand-gradient px-7 py-3.5 text-[14.5px] font-extrabold text-white"
+              >
+                {isCourse ? "Open my courses" : "Open my program"}
+              </Link>
+            ))}
           <Link
             href="/"
             className="rounded-full border-2 border-[var(--color-line)] bg-white px-7 py-3.5 text-[14.5px] font-bold text-[var(--color-ink)] transition-colors hover:border-brand-purple"

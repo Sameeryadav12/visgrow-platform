@@ -16,6 +16,7 @@ import { StudentDocuments } from "./payload/collections/StudentDocuments";
 import { CoachingSessions } from "./payload/collections/CoachingSessions";
 import { AcademyModules } from "./payload/collections/AcademyModules";
 import { ShortCourses } from "./payload/collections/ShortCourses";
+import { CourseFiles } from "./payload/collections/CourseFiles";
 import { Payments } from "./payload/collections/Payments";
 import { Testimonials } from "./payload/collections/Testimonials";
 import { Faqs } from "./payload/collections/Faqs";
@@ -104,6 +105,7 @@ export default buildConfig({
     StudentDocuments,
     Lessons,
     AcademyModules,
+    CourseFiles,
 
     // 3 · Website words
     PageCopy,
@@ -167,6 +169,9 @@ export default buildConfig({
           // to a browser — /api/portal/file/[id] checks who is asking and
           // fetches the bytes server-side. See that route for why.
           "student-documents": true,
+          // Course worksheets/guides: same rule, served only through
+          // /api/portal/course-file/[id] to people who own that course.
+          "course-files": true,
         },
     }),
   ],

@@ -35,6 +35,7 @@ const COLLECTIONS = [
   "students",
   "short-courses",
   "academy-modules",
+  "course-files",
   "lessons",
 ];
 

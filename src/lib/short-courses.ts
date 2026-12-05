@@ -37,7 +37,7 @@ export async function getPublishedCourse(
       collection: "short-courses",
       where: { and: [{ slug: { equals: slug } }, { published: { equals: true } }] },
       limit: 1,
-      depth: 0,
+      depth: 1, // so uploaded resource files carry their URL
     });
     return res.docs[0] ?? null;
   } catch {

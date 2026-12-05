@@ -29,6 +29,7 @@ export default function CourseCatalogue({ courses }: { courses: CatalogueCourse[
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [agreed, setAgreed] = useState(false);
 
   const chosen = useMemo(
     () => courses.filter((c) => picked.includes(c.slug) && c.cents),
@@ -40,13 +41,17 @@ export default function CourseCatalogue({ courses }: { courses: CatalogueCourse[
     setPicked((p) => (p.includes(slug) ? p.filter((s) => s !== slug) : [...p, slug]));
 
   const checkout = async () => {
+    if (!agreed) {
+      setError("Please tick the box to agree to the Terms and Refund Policy first.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ courseSlugs: chosen.map((c) => c.slug) }),
+        body: JSON.stringify({ courseSlugs: chosen.map((c) => c.slug), agreedToTerms: true }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) {
@@ -169,7 +174,7 @@ export default function CourseCatalogue({ courses }: { courses: CatalogueCourse[
             </div>
             <button
               onClick={checkout}
-              disabled={busy}
+              disabled={busy || !agreed}
               className="rounded-full bg-brand-gradient px-8 py-3.5 text-[14.5px] font-extrabold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {busy ? "Taking you to checkout…" : "Pay securely →"}
@@ -178,13 +183,24 @@ export default function CourseCatalogue({ courses }: { courses: CatalogueCourse[
           {error && (
             <p className="mt-3 rounded-[10px] bg-[#fff5f7] p-3 text-[13px] font-semibold text-brand-pink">{error}</p>
           )}
-          <p className="mt-2 text-[11.5px] text-brand-sub">
-            Secure payment by Stripe. Your tax invoice is emailed straight away. See our{" "}
-            <Link href="/refund-policy" className="underline underline-offset-2">
-              refund policy
-            </Link>
-            .
-          </p>
+          <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-[12.5px] leading-snug text-[var(--color-ink)]">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => {
+                setAgreed(e.target.checked);
+                setError("");
+              }}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#6918dc]"
+            />
+            <span>
+              I agree to the{" "}
+              <Link href="/terms-of-use" target="_blank" className="font-semibold text-brand-purple underline underline-offset-2">Terms</Link>{" "}
+              and{" "}
+              <Link href="/refund-policy" target="_blank" className="font-semibold text-brand-purple underline underline-offset-2">Refund Policy</Link>.
+              Secure payment by Stripe. Your tax invoice is emailed straight away.
+            </span>
+          </label>
         </div>
       )}
     </div>

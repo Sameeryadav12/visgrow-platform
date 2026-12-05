@@ -132,7 +132,7 @@ test.describe("payments", () => {
   test("the price is set by the server, not the browser", async ({ request }) => {
     // Someone editing the request must not be able to choose their own price.
     const res = await request.post("/api/checkout", {
-      data: { programSlug: "14-day-accelerator", amount: 1, price: "$1" },
+      data: { programSlug: "14-day-accelerator", amount: 1, price: "$1", agreedToTerms: true },
     });
     const body = await res.text();
     // Either Stripe is off (503) or a session was made — but never at $1.
@@ -140,16 +140,25 @@ test.describe("payments", () => {
     expect(body).not.toContain('"amount":1');
   });
 
+  test("nobody can start a payment without agreeing to the terms", async ({ request }) => {
+    const res = await request.post("/api/checkout", {
+      data: { programSlug: "career-strategy-gap-analysis" },
+    });
+    // 400 when Stripe is on; 503 when it is off. Never a checkout link.
+    expect([400, 503, 429]).toContain(res.status());
+    expect(await res.text()).not.toContain("checkout.stripe.com");
+  });
+
   test("a made-up program cannot be bought", async ({ request }) => {
     const res = await request.post("/api/checkout", {
-      data: { programSlug: "free-everything-please" },
+      data: { programSlug: "free-everything-please", agreedToTerms: true },
     });
     expect([404, 503, 429]).toContain(res.status());
   });
 
   test("a made-up course cannot be bought, alone or in a bundle", async ({ request }) => {
     const res = await request.post("/api/checkout", {
-      data: { courseSlugs: ["not-a-real-course", "another-fake-one"] },
+      data: { courseSlugs: ["not-a-real-course", "another-fake-one"], agreedToTerms: true },
     });
     expect([404, 503, 429]).toContain(res.status());
   });

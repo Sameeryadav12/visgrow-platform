@@ -12,6 +12,7 @@ import {
 } from "@/lib/lms-auth";
 import DayComplete from "@/components/DayComplete";
 import { getSiteSettings } from "@/lib/cms";
+import ResourceList from "@/components/ResourceList";
 
 export const metadata: Metadata = {
   title: "My program | Visgrow",
@@ -183,33 +184,7 @@ export default async function DayPage({
         )}
 
         {/* ------------------------------------------------------ resources */}
-        {resources.length > 0 && (
-          <section className="mt-6 rounded-[18px] bg-white p-7 lg:p-8">
-            <h2 className="mb-4 text-[20px] text-[var(--color-ink)]">
-              Downloads &amp; links
-            </h2>
-            <ul className="flex flex-col gap-2.5">
-              {resources.map((r, i) => {
-                const file = r.file as { url?: string } | null | undefined;
-                const href = r.url || file?.url;
-                if (!href) return null;
-                return (
-                  <li key={r.id ?? i}>
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-3 rounded-[10px] border-[1.5px] border-[var(--color-line)] px-4 py-3.5 text-[14px] font-semibold text-[var(--color-ink)] transition-colors hover:border-brand-purple hover:text-brand-purple"
-                    >
-                      <span aria-hidden="true">📎</span>
-                      {r.title}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
+        <ResourceList resources={resources} />
 
         {/* ------------------------------------------------------- complete */}
         <DayComplete day={lesson.day} initiallyDone={done} />

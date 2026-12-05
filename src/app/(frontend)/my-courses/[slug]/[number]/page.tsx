@@ -8,6 +8,7 @@ import { doneIn, courseKey, quizKey, finishedKey, getProgress } from "@/lib/prog
 import { usableQuestions, QUIZ_PASS } from "@/lib/quiz";
 import LessonQuiz from "@/components/LessonQuiz";
 import LearnComplete from "@/components/LearnComplete";
+import ResourceList from "@/components/ResourceList";
 
 export const metadata: Metadata = {
   title: "My course | Visgrow",
@@ -100,26 +101,7 @@ export default async function CourseLessonPage({
           </section>
         )}
 
-        {resources.length > 0 && (
-          <section className="mt-6 rounded-[18px] bg-white p-7 lg:p-8">
-            <h2 className="mb-4 text-[20px] text-[var(--color-ink)]">Downloads &amp; links</h2>
-            <ul className="flex flex-col gap-2.5">
-              {resources.map((r, i) => (
-                <li key={r.id ?? i}>
-                  <a
-                    href={r.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-3 rounded-[10px] border-[1.5px] border-[var(--color-line)] px-4 py-3.5 text-[14px] font-semibold text-[var(--color-ink)] transition-colors hover:border-brand-purple hover:text-brand-purple"
-                  >
-                    <span aria-hidden="true">📎</span>
-                    {r.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <ResourceList resources={resources} />
 
         {questions.length > 0 && (
           <LessonQuiz
