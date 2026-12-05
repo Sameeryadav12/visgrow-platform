@@ -29,6 +29,8 @@ export default function Header({
 
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Which group is expanded in the phone menu. One at a time keeps it short.
+  const [mobileGroup, setMobileGroup] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -47,6 +49,14 @@ export default function Header({
     return () => {
       document.body.style.overflow = prev;
     };
+  }, [mobileOpen]);
+
+  // Escape closes the phone menu (keyboards, switch devices, tablets).
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [mobileOpen]);
 
   // Close the drawer when the viewport grows to desktop.
@@ -176,61 +186,89 @@ export default function Header({
       </div>
 
       {mobileOpen && (
-        <div className="xl:hidden border-t border-[var(--color-line)] bg-white px-6 py-4 max-h-[80vh] overflow-y-auto">
-          {menu.map((item) => (
-            <div key={item.label} className="py-2">
-              <Link
-                href={item.href}
-                className="block py-2.5 text-[15.5px] font-bold text-[var(--color-ink)]"
-                onClick={() => setMobileOpen(false)}
-              >
-                {item.label}
-              </Link>
-              {item.children && (
-                <div className="pl-3 border-l-2 border-[var(--color-line)] ml-1 mt-1 flex flex-col gap-1">
-                  {item.children.map((child) => (
+        <div className="xl:hidden flex max-h-[calc(100dvh-76px)] flex-col border-t border-[var(--color-line)] bg-white">
+          <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-2">
+            {menu.map((item) => {
+              const expanded = mobileGroup === item.label;
+              return (
+                <div key={item.label} className="border-b border-[var(--color-line)]">
+                  {item.children ? (
+                    <>
+                      <button
+                        type="button"
+                        aria-expanded={expanded}
+                        onClick={() => setMobileGroup(expanded ? null : item.label)}
+                        className="flex min-h-[52px] w-full items-center justify-between text-left text-[16px] font-bold text-[var(--color-ink)]"
+                      >
+                        {item.label}
+                        <span aria-hidden="true" className={`text-[13px] transition-transform ${expanded ? "rotate-180" : ""}`}>▾</span>
+                      </button>
+                      {expanded && (
+                        <div className="mb-3 ml-1 flex flex-col border-l-2 border-[var(--color-line)] pl-3">
+                          <Link
+                            href={item.href}
+                            className="block min-h-[44px] py-3 text-[14.5px] font-bold text-brand-purple"
+                            onClick={() => setMobileOpen(false)}
+                          >
+                            {item.label} overview
+                          </Link>
+                          {item.children.map((child) => (
+                            <Link
+                              key={child.label}
+                              href={child.href}
+                              className="block min-h-[44px] py-3 text-[14.5px] text-brand-sub"
+                              onClick={() => setMobileOpen(false)}
+                            >
+                              {child.label}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  ) : (
                     <Link
-                      key={child.label}
-                      href={child.href}
-                      className="block py-2 text-[14px] text-brand-sub"
+                      href={item.href}
+                      className="flex min-h-[52px] items-center text-[16px] font-bold text-[var(--color-ink)]"
                       onClick={() => setMobileOpen(false)}
                     >
-                      {child.label}
+                      {item.label}
                     </Link>
-                  ))}
+                  )}
                 </div>
-              )}
-            </div>
-          ))}
-          <Link
-            href="/contact"
-            className="block py-2.5 text-[15.5px] font-bold text-[var(--color-ink)]"
-            onClick={() => setMobileOpen(false)}
-          >
-            Contact
-          </Link>
-          <Link
-            href="/sign-in"
-            className="block py-2.5 text-[15.5px] font-bold text-[var(--color-ink)]"
-            onClick={() => setMobileOpen(false)}
-          >
-            Sign in
-          </Link>
+              );
+            })}
+            <Link
+              href="/contact"
+              className="flex min-h-[52px] items-center border-b border-[var(--color-line)] text-[16px] font-bold text-[var(--color-ink)]"
+              onClick={() => setMobileOpen(false)}
+            >
+              Contact
+            </Link>
+            <Link
+              href="/sign-in"
+              className="flex min-h-[52px] items-center text-[16px] font-bold text-[var(--color-ink)]"
+              onClick={() => setMobileOpen(false)}
+            >
+              Sign in
+            </Link>
+          </div>
 
-          <Link
-            href={ctaHref}
-            className="mt-4 block rounded-full bg-brand-gradient px-6 py-3.5 text-center text-[14.5px] font-bold text-white"
-            onClick={() => setMobileOpen(false)}
-          >
-            {ctaLabel}
-          </Link>
-
-          <a
-            href={phoneHref}
-            className="mt-3 block rounded-full border-2 border-[var(--color-line)] px-6 py-3 text-center text-[14.5px] font-bold text-[var(--color-ink)]"
-          >
-            Call {phone}
-          </a>
+          {/* Always visible, so the main action never needs a long scroll. */}
+          <div className="flex flex-col gap-2.5 border-t border-[var(--color-line)] bg-white px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+            <Link
+              href={ctaHref}
+              className="block rounded-full bg-brand-gradient px-6 py-3.5 text-center text-[14.5px] font-bold text-white"
+              onClick={() => setMobileOpen(false)}
+            >
+              {ctaLabel}
+            </Link>
+            <a
+              href={phoneHref}
+              className="block rounded-full border-2 border-[var(--color-line)] px-6 py-3 text-center text-[14.5px] font-bold text-[var(--color-ink)]"
+            >
+              Call {phone}
+            </a>
+          </div>
         </div>
       )}
     </header>
