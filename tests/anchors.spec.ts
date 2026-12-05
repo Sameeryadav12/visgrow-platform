@@ -14,9 +14,14 @@ for (const [path, hash, id] of pages) {
     const btn = page.locator(`main a[href="${hash}"]`).first();
     const target = page.locator(`#${id}`);
 
+    let before = 0;
     for (let i = 0; i < 3; i++) {
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(50);
+      // On a phone the button sits below the fold, so bring it into view
+      // first: "Back" must return to exactly where the visitor clicked.
+      await btn.scrollIntoViewIfNeeded();
+      before = await page.evaluate(() => window.scrollY);
       await btn.click();
       await expect
         .poll(async () => Math.abs((await target.boundingBox())?.y ?? 9999), { timeout: 5000 })
@@ -24,6 +29,8 @@ for (const [path, hash, id] of pages) {
     }
 
     await page.getByRole("button", { name: "Back to where you were" }).click();
-    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBeLessThan(120);
+    await expect
+      .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - before), { timeout: 5000 })
+      .toBeLessThan(40);
   });
 }
