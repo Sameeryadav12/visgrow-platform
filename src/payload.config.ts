@@ -163,15 +163,21 @@ export default buildConfig({
         // predictable path anyone could type. With it, the filename carries
         // enough entropy that guessing is not a realistic attack.
         addRandomSuffix: true,
+        // Every collection below sets disablePayloadAccessControl. Found by
+        // testing the live admin: with random suffixes on, the file is saved
+        // under a suffixed name but Payload's own file route still looked for
+        // the plain name, so EVERY upload (photos, customer files, course
+        // documents) came back 404. With this on, a file's address is its real
+        // Vercel Blob address, which works.
         collections: {
-          media: true,
+          media: { disablePayloadAccessControl: true },
           // Customer files are stored here too, but their URL is never sent
           // to a browser — /api/portal/file/[id] checks who is asking and
           // fetches the bytes server-side. See that route for why.
-          "student-documents": true,
+          "student-documents": { disablePayloadAccessControl: true },
           // Course worksheets/guides: same rule, served only through
           // /api/portal/course-file/[id] to people who own that course.
-          "course-files": true,
+          "course-files": { disablePayloadAccessControl: true },
         },
     }),
   ],

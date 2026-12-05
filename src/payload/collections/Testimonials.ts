@@ -1,7 +1,9 @@
 import type { CollectionConfig } from "payload";
+import { revalidateSiteAfterChange, revalidateSiteAfterDelete } from "../hooks/revalidateSite";
 
 export const Testimonials: CollectionConfig = {
   slug: "testimonials",
+  hooks: { afterChange: [revalidateSiteAfterChange], afterDelete: [revalidateSiteAfterDelete] },
   admin: {
     group: "3 · Website words",
     useAsTitle: "name",

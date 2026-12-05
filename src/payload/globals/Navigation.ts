@@ -1,7 +1,9 @@
 import type { GlobalConfig } from "payload";
+import { revalidateSiteAfterChange } from "../hooks/revalidateSite";
 
 export const Navigation: GlobalConfig = {
   slug: "navigation",
+  hooks: { afterChange: [revalidateSiteAfterChange] },
   label: "Menu (header)",
   admin: {
     group: "5 · Setup",

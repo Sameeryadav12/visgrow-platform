@@ -1,7 +1,9 @@
 import type { GlobalConfig } from "payload";
+import { revalidateSiteAfterChange } from "../hooks/revalidateSite";
 
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
+  hooks: { afterChange: [revalidateSiteAfterChange] },
   label: "Site settings",
   admin: {
     group: "5 · Setup",

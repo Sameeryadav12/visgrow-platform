@@ -371,8 +371,15 @@ export default async function Home() {
   };
   const compareColsLive = compareCols.map((c) => {
     const prog = cmsPrograms.find((p) => p.slug === compareSlugs[c.key]);
-    const price =
-      c.key === "accel" && acceleratorOpen ? c.price.replace(/\s*·\s*Coming Soon!/i, " · 14 days") : c.price;
+    // The price line comes from the admin, so changing a price there changes
+    // it here too. (It used to be fixed text and went stale.)
+    const cmsPrice = (prog?.price ?? "").trim();
+    const note = (c.key === "accel" ? noSoon(prog?.priceNote ?? "") : prog?.priceNote ?? "").trim();
+    const price = cmsPrice
+      ? `${cmsPrice}${note ? ` · ${note}` : ""}`
+      : c.key === "accel" && acceleratorOpen
+        ? c.price.replace(/\s*·\s*Coming Soon!/i, " · 14 days")
+        : c.price;
     if (!cmsPrograms.length) return { ...c, price, badge: "Signature program" };
     return {
       ...c,
