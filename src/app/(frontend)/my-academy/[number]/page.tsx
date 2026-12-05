@@ -57,6 +57,17 @@ export default async function AcademyModulePage({
   const covers = mod.covers ?? [];
   const resources = mod.resources ?? [];
 
+  // The last module must not point at a page that doesn't exist.
+  const { totalDocs: laterModules } = await payload.count({
+    collection: "academy-modules",
+    where: {
+      and: [{ number: { greater_than: number } }, { published: { equals: true } }],
+    },
+  });
+  const hasNext = laterModules > 0;
+  const nextHref = hasNext ? `/my-academy/${number + 1}` : "/my-academy";
+  const nextLabel = hasNext ? "Next module" : "All modules";
+
   return (
     <article className="bg-brand-lavender pb-20">
       <header className="bg-brand-gradient py-10 text-white lg:py-12">
@@ -135,8 +146,8 @@ export default async function AcademyModulePage({
           number={mod.number}
           noun="Module"
           initiallyDone={doneIn(student, academyKey).has(mod.number)}
-          nextHref={`/my-academy/${number + 1}`}
-          nextLabel="Next module"
+          nextHref={nextHref}
+          nextLabel={nextLabel}
         />
 
         <div className="mt-10 flex justify-between gap-4 text-[14px] font-bold">
@@ -147,8 +158,8 @@ export default async function AcademyModulePage({
           ) : (
             <span />
           )}
-          <Link href={`/my-academy/${number + 1}`} className="text-brand-purple hover:underline">
-            Next module →
+          <Link href={nextHref} className="text-brand-purple hover:underline">
+            {nextLabel} →
           </Link>
         </div>
       </div>
