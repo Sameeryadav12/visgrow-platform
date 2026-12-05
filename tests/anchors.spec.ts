@@ -14,23 +14,39 @@ for (const [path, hash, id] of pages) {
     const btn = page.locator(`main a[href="${hash}"]`).first();
     const target = page.locator(`#${id}`);
 
-    let before = 0;
+    // Record where the page was scrolled at the instant of each click, which
+    // is where "Back" must return to. (On a phone Playwright scrolls the
+    // button into view first, so this isn't simply 0.)
+    await page.evaluate(() => {
+      document.addEventListener("click", () => ((window as unknown as { __y: number }).__y = window.scrollY), true);
+    });
+
+    // Wait until smooth scrolling has finished.
+    const settle = async () => {
+      let last = -1;
+      await expect
+        .poll(async () => {
+          const y = await page.evaluate(() => window.scrollY);
+          const stable = y === last;
+          last = y;
+          return stable;
+        }, { timeout: 8000, intervals: [250] })
+        .toBe(true);
+    };
+
     for (let i = 0; i < 3; i++) {
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(50);
-      // On a phone the button sits below the fold, so bring it into view
-      // first: "Back" must return to exactly where the visitor clicked.
-      await btn.scrollIntoViewIfNeeded();
-      before = await page.evaluate(() => window.scrollY);
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await settle();
       await btn.click();
       await expect
         .poll(async () => Math.abs((await target.boundingBox())?.y ?? 9999), { timeout: 5000 })
         .toBeLessThan(250);
+      await settle();
     }
 
+    const before = await page.evaluate(() => (window as unknown as { __y: number }).__y);
     await page.getByRole("button", { name: "Back to where you were" }).click();
-    await expect
-      .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - before), { timeout: 5000 })
-      .toBeLessThan(40);
+    await settle();
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(40);
   });
 }
