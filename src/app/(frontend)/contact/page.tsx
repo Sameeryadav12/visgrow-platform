@@ -19,7 +19,15 @@ const offices = [
   },
 ];
 
-export default async function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ course?: string }>;
+}) {
+  // "Tell me when it's ready" on a coming-soon course arrives here with the
+  // course name, so the visitor doesn't have to retype what they wanted.
+  const { course } = await searchParams;
+  const courseName = (course ?? "").replace(/[\r\n<>]/g, " ").trim().slice(0, 80);
   const copy = await getPageCopy("/contact");
   const settings = await getSiteSettings();
   const phone = settings?.phone || "1300 891 365";
@@ -151,7 +159,10 @@ export default async function ContactPage() {
                 with something useful — not a brochure.
               </p>
             </div>
-            <EnquiryForm />
+            <EnquiryForm
+              defaultType={courseName ? "Not sure yet — I'd like to chat" : undefined}
+              defaultMessage={courseName ? `Please let me know when "${courseName}" is ready to buy.` : undefined}
+            />
           </div>
         </div>
       </section>

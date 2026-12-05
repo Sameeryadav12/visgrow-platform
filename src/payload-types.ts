@@ -288,6 +288,10 @@ export interface Program {
    */
   featured?: boolean | null;
   /**
+   * Normally the Accelerator opens for payment by itself once all 14 days have videos. Tick this to take payments before then. Buyers get access straight away and each day unlocks as you add it.
+   */
+  sellNow?: boolean | null;
+  /**
    * Shown on the badge, e.g. "Most popular" or "Signature Program". Leave empty for "Signature Program".
    */
   badgeLabel?: string | null;
@@ -1693,6 +1697,7 @@ export interface ProgramsSelect<T extends boolean = true> {
   pageUrl?: T;
   ctaLabel?: T;
   featured?: T;
+  sellNow?: T;
   badgeLabel?: T;
   order?: T;
   updatedAt?: T;

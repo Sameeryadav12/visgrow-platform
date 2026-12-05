@@ -5,8 +5,7 @@ import { contact } from "@/lib/site-config";
 import { getPageCopy, t } from "@/lib/page-copy";
 import { getPrograms } from "@/lib/cms";
 import { priceToCents } from "@/lib/stripe";
-import { ACCELERATOR_COMING_SOON } from "@/lib/site-config";
-import { getReadyDayCount, ACCELERATOR_TOTAL_DAYS } from "@/lib/cms";
+import { isAcceleratorOpen } from "@/lib/cms";
 
 export const metadata: Metadata = {
   title: "Get Started with Visgrow | Career Coaching & Internships",
@@ -36,9 +35,11 @@ export default async function GetStartedPage({
 
   // What can be paid for online right now: it has a price, and the
   // Accelerator is only on sale once it is switched on.
-  const acceleratorOpen =
-    !ACCELERATOR_COMING_SOON && (await getReadyDayCount()) >= ACCELERATOR_TOTAL_DAYS;
+  const acceleratorOpen = await isAcceleratorOpen();
   const payable: Record<string, boolean> = {};
+  // Programs that exist but are not open yet. They show "Coming soon" and
+  // collect interest instead of payment.
+  const soon: Record<string, boolean> = { "14-day-accelerator": !acceleratorOpen };
   for (const p of programs ?? []) {
     if (!p?.slug) continue;
     const priced = Boolean(priceToCents(p.price));
@@ -65,7 +66,7 @@ export default async function GetStartedPage({
 
       <section className="bg-brand-lavender py-16 lg:py-20">
         <div className="mx-auto grid max-w-[1180px] gap-10 px-6 lg:grid-cols-[1.3fr_0.7fr] lg:items-start lg:px-10">
-          <SignupFlow preselect={preselect} prices={priceBySlug} payable={payable} />
+          <SignupFlow preselect={preselect} prices={priceBySlug} payable={payable} soon={soon} />
 
           <aside className="flex flex-col gap-5">
             <div className="rounded-[18px] border border-[var(--color-line)] bg-white p-7">

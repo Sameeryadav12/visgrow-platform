@@ -136,7 +136,7 @@ export default function CourseCatalogue({ courses }: { courses: CatalogueCourse[
                 )}
                 {!c.free && !c.ready && (
                   <Link
-                    href="/contact"
+                    href={`/contact?course=${encodeURIComponent(c.title)}`}
                     className="rounded-[10px] bg-[#fff4e5] py-3.5 text-center text-[13px] font-extrabold text-[#a15c00] transition-colors hover:bg-[#ffe9c7]"
                   >
                     Coming soon · Tell me when it&apos;s ready

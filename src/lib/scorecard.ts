@@ -247,6 +247,8 @@ export type Result = {
   weakest: Area;
   /** Highest-scoring area, so the result doesn't read as pure criticism. */
   strongest: Area;
+  /** The strongest area's own score, 0–100. A "strongest" area at 10% is not a strength. */
+  strongestPercent: number;
 };
 
 export type Band = {
@@ -325,5 +327,6 @@ export function scoreAnswers(answers: Record<string, number>): Result {
     areas,
     weakest: AREAS[sorted[0].key],
     strongest: AREAS[sorted[sorted.length - 1].key],
+    strongestPercent: sorted[sorted.length - 1].percent,
   };
 }

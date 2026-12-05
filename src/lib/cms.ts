@@ -1,6 +1,7 @@
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { unstable_cache } from "next/cache";
+import { ACCELERATOR_COMING_SOON } from "@/lib/site-config";
 
 /**
  * Read helpers for the front end.
@@ -189,3 +190,18 @@ export async function getReadyDayCount(): Promise<number> {
 }
 
 export const ACCELERATOR_TOTAL_DAYS = 14;
+
+/**
+ * Can the 14-Day Accelerator be bought online right now?
+ *
+ * Yes when it is not paused by hand, and EITHER all 14 days have videos, OR
+ * Mustafa has ticked "Take payments now" on the program in the admin (for
+ * selling ahead of the last videos). Every page and the checkout use this one
+ * answer, so the buttons and the server can never disagree.
+ */
+export async function isAcceleratorOpen(): Promise<boolean> {
+  if (ACCELERATOR_COMING_SOON) return false;
+  const program = await getProgramBySlug("14-day-accelerator");
+  if (program?.sellNow) return true;
+  return (await getReadyDayCount()) >= ACCELERATOR_TOTAL_DAYS;
+}

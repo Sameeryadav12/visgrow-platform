@@ -3,9 +3,8 @@ import Link from "next/link";
 import CourseCatalogue, { type CatalogueCourse } from "@/components/CourseCatalogue";
 import { courseCents, courseIsReady, getPublishedCourses } from "@/lib/short-courses";
 import { BUNDLE_BUY, BUNDLE_FREE } from "@/lib/bundle";
-import { getPrograms, getReadyDayCount, ACCELERATOR_TOTAL_DAYS } from "@/lib/cms";
+import { getPrograms, isAcceleratorOpen } from "@/lib/cms";
 import { priceToCents } from "@/lib/stripe";
-import { ACCELERATOR_COMING_SOON } from "@/lib/site-config";
 
 export const revalidate = 60;
 
@@ -30,13 +29,11 @@ export default async function CataloguePage({
   searchParams: Promise<{ payment?: string }>;
 }) {
   const { payment } = await searchParams;
-  const [programs, courses, readyDays] = await Promise.all([
+  const [programs, courses, acceleratorOpen] = await Promise.all([
     getPrograms("student"),
     getPublishedCourses(),
-    getReadyDayCount(),
+    isAcceleratorOpen(),
   ]);
-
-  const acceleratorOpen = !ACCELERATOR_COMING_SOON && readyDays >= ACCELERATOR_TOTAL_DAYS;
 
   const items: CatalogueCourse[] = courses.map((c) => ({
     slug: c.slug ?? String(c.id),

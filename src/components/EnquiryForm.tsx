@@ -15,7 +15,13 @@ const enquiryTypes = [
 const fieldBase =
   "w-full rounded-[10px] border-[1.5px] border-[var(--color-line)] bg-white px-3.5 py-3 text-[14px] text-[var(--color-ink)] outline-none transition-colors focus:border-brand-purple";
 
-export default function EnquiryForm() {
+export default function EnquiryForm({
+  defaultType,
+  defaultMessage,
+}: {
+  defaultType?: string;
+  defaultMessage?: string;
+} = {}) {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -137,7 +143,7 @@ export default function EnquiryForm() {
         <label htmlFor="enquiryType" className="mb-1.5 block text-[13px] font-bold">
           What are you interested in?
         </label>
-        <select id="enquiryType" name="enquiryType" className={fieldBase} defaultValue="">
+        <select id="enquiryType" name="enquiryType" className={fieldBase} defaultValue={defaultType && enquiryTypes.includes(defaultType) ? defaultType : ""}>
           <option value="" disabled>
             Choose one…
           </option>
@@ -159,6 +165,7 @@ export default function EnquiryForm() {
         <textarea
           id="message"
           name="message"
+          defaultValue={defaultMessage}
           rows={4}
           className={`${fieldBase} resize-y`}
           placeholder="Tell us what's been happening with your job search…"

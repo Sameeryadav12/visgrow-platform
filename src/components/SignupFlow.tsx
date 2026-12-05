@@ -63,11 +63,14 @@ export default function SignupFlow({
   preselect,
   prices = {},
   payable = {},
+  soon = {},
 }: {
   preselect?: string;
   prices?: Record<string, string>;
   /** Program slugs that can be paid for online right now. */
   payable?: Record<string, boolean>;
+  /** Program slugs that exist but are not open yet: interest only, no payment. */
+  soon?: Record<string, boolean>;
 }) {
   const priceFor = (p: (typeof programs)[number]) =>
     (p.slug && prices[p.slug]) || p.fallbackPrice;
@@ -83,6 +86,9 @@ export default function SignupFlow({
   // Where they can pay online, paying is the main path and the question form
   // stays tucked away, so the team isn't handed a form to chase for every sale.
   const canPay = Boolean(chosen?.slug && payable[chosen.slug]);
+  // Not open yet (the Accelerator before its videos are ready): collect
+  // interest rather than imply they are about to start.
+  const comingSoon = Boolean(chosen?.slug && soon[chosen.slug]);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -112,7 +118,7 @@ export default function SignupFlow({
           fieldOfStudy: String(data.get("fieldOfStudy") ?? ""),
           audience: "student",
           enquiryType: chosen?.name ?? "Get started",
-          message: `Situation: ${situation || "not given"}. ${String(data.get("message") ?? "")}`,
+          message: `${comingSoon ? "INTEREST (not yet open). " : ""}Situation: ${situation || "not given"}. ${String(data.get("message") ?? "")}`,
           consent: true,
           source: "/get-started",
         }),
@@ -130,12 +136,15 @@ export default function SignupFlow({
         <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand-gradient text-[24px] text-white" aria-hidden="true">
           ✓
         </div>
-        <h2 className="mb-3 text-[28px] text-[var(--color-ink)]">You&apos;re in.</h2>
+        <h2 className="mb-3 text-[28px] text-[var(--color-ink)]">
+          {comingSoon ? "You're on the list." : "You're in."}
+        </h2>
         <p className="mx-auto max-w-[460px] text-[15px] leading-relaxed text-brand-sub">
           We&apos;ve got your details for{" "}
           <strong className="text-[var(--color-ink)]">{chosen?.name}</strong>.
-          Someone from Visgrow will be in touch within one business day to
-          confirm the next step — no sales pitch, just the practical detail.
+          {comingSoon
+            ? "We'll email you the moment it opens. You won't pay anything until then."
+            : "Someone from Visgrow will be in touch within one business day to confirm the next step — no sales pitch, just the practical detail."}
         </p>
       </div>
     );
@@ -196,6 +205,11 @@ export default function SignupFlow({
                       Pay online
                     </span>
                   )}
+                  {p.slug && soon[p.slug] && (
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-[#a15c00]">
+                      Coming soon
+                    </span>
+                  )}
                 </span>
               </button>
             ))}
@@ -218,7 +232,7 @@ export default function SignupFlow({
         </div>
       )}
 
-      {step === 2 && chosen?.slug && payable[chosen.slug] && (
+      {step === 2 && !askFirst && chosen?.slug && payable[chosen.slug] && (
         <div className="mb-8 rounded-[16px] border-2 border-brand-purple bg-brand-lavender p-6">
           <div className="mb-1 flex items-center justify-between gap-3">
             <p className="text-[12px] font-extrabold uppercase tracking-[1.5px] text-brand-pink">
@@ -243,18 +257,16 @@ export default function SignupFlow({
             label={`Pay for ${chosen.name}`}
             price={prices[chosen.slug] || undefined}
           />
-          {!askFirst && (
-            <p className="mt-5 border-t border-brand-purple/20 pt-4 text-center text-[13px] text-brand-sub">
-              Have a question first?{" "}
-              <button
-                type="button"
-                onClick={() => setAskFirst(true)}
-                className="font-bold text-brand-purple underline underline-offset-2"
-              >
-                Ask us instead
-              </button>
-            </p>
-          )}
+          <p className="mt-5 border-t border-brand-purple/20 pt-4 text-center text-[13px] text-brand-sub">
+            Have a question first?{" "}
+            <button
+              type="button"
+              onClick={() => setAskFirst(true)}
+              className="font-bold text-brand-purple underline underline-offset-2"
+            >
+              Ask us instead
+            </button>
+          </p>
         </div>
       )}
 
@@ -267,14 +279,35 @@ export default function SignupFlow({
                 {chosen ? priceFor(chosen) : ""}
               </span>
             </span>
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className="text-[12.5px] font-bold text-brand-purple underline underline-offset-2"
-            >
-              Change
-            </button>
+            <span className="flex gap-4">
+              {canPay && (
+                <button
+                  type="button"
+                  onClick={() => setAskFirst(false)}
+                  className="text-[12.5px] font-bold text-brand-purple underline underline-offset-2"
+                >
+                  Pay online instead
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setStep(1);
+                  setAskFirst(false);
+                }}
+                className="text-[12.5px] font-bold text-brand-purple underline underline-offset-2"
+              >
+                Change
+              </button>
+            </span>
           </div>
+
+          {comingSoon && (
+            <p className="mb-5 rounded-[12px] bg-[#fff4e5] p-4 text-[13.5px] font-semibold leading-relaxed text-[#a15c00]">
+              This program is coming soon. Leave your details and we&apos;ll
+              email you the moment it opens. You won&apos;t pay anything until then.
+            </p>
+          )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -352,13 +385,17 @@ export default function SignupFlow({
           >
             {status === "submitting"
               ? "Sending…"
-              : chosen?.slug && payable[chosen.slug]
-                ? "Send us a question instead"
-                : "Confirm & get started"}
+              : comingSoon
+                ? "Register my interest"
+                : chosen?.slug && payable[chosen.slug]
+                  ? "Send us a question instead"
+                  : "Confirm & get started"}
           </button>
 
           <p className="mt-3.5 text-center text-[12px] text-brand-sub">
-            This form sends us a question. No payment is taken here.
+            {comingSoon
+              ? "No payment is taken here. We'll email you when it opens."
+              : "This form sends us a question. No payment is taken here."}
           </p>
         </form>
       )}
