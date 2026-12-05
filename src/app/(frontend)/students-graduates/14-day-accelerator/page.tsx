@@ -4,8 +4,7 @@ import AcceleratorTracker from "@/components/AcceleratorTracker";
 import FaqAccordion from "@/components/FaqAccordion";
 import { getPageCopy, t, list, texts } from "@/lib/page-copy";
 import BuyButton from "@/components/BuyButton";
-import { getProgramBySlug, getReadyDayCount, ACCELERATOR_TOTAL_DAYS } from "@/lib/cms";
-import { ACCELERATOR_COMING_SOON } from "@/lib/site-config";
+import { getProgramBySlug, isAcceleratorOpen } from "@/lib/cms";
 
 export const metadata: Metadata = {
   title: "14-Day Career Accelerator | Visgrow Adelaide",
@@ -109,9 +108,9 @@ export default async function AcceleratorPage() {
   const program = await getProgramBySlug("14-day-accelerator");
   const price = (program?.price ?? "").trim();
   // Recorded program: only offer instant paid access once all 14 days exist.
-  const readyDays = await getReadyDayCount();
-  // Coming soon until all 14 days exist, or while paused by hand.
-  const comingSoon = ACCELERATOR_COMING_SOON || readyDays < ACCELERATOR_TOTAL_DAYS;
+  // Coming soon until all 14 days exist (or "Take payments now" is ticked in
+  // the admin), and while paused by hand.
+  const comingSoon = !(await isAcceleratorOpen());
   const canStartToday = !comingSoon;
   const cms_pains = list(copy?.pain?.items, pains);
   const cms_benefits = list(copy?.benefits?.items, benefits);

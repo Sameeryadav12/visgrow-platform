@@ -186,7 +186,7 @@ export default async function CoursePage({ params }: Params) {
             ) : !ready ? (
               <div className="rounded-[10px] bg-[#fff4e5] p-4 text-center text-[13.5px] font-semibold leading-relaxed text-[#a15c00]">
                 Coming soon. We&apos;re finishing the lessons now.
-                <Link href="/contact" className="mt-2 block underline underline-offset-2">
+                <Link href={`/contact?course=${encodeURIComponent(course.title)}`} className="mt-2 block underline underline-offset-2">
                   Tell me when it&apos;s ready
                 </Link>
               </div>

@@ -56,13 +56,15 @@ export default async function ThankYouPage({
         </div>
 
         <h1 className="mb-4 text-[clamp(30px,4vw,44px)] text-[var(--color-ink)]">
-          {name ? `You're in, ${name}.` : "You're in."}
+          {name ? `You're in, ${name}.` : paid ? "You're in." : "Thank you."}
         </h1>
 
         <p className="mb-8 text-[16px] leading-[1.65] text-brand-sub">
           {paid
             ? "Your payment went through and your receipt is on its way by email."
-            : "Thanks — we're confirming your payment now. If anything looks wrong, call us and we'll sort it."}
+            : sessionId
+              ? "Thanks. We're confirming your payment now. Your confirmation email will arrive shortly. If anything looks wrong, call us and we'll sort it."
+              : "If you've just made a payment, your confirmation email is on its way. If you haven't received it, call us and we'll sort it out."}
           {programName && (
             <>
               {" "}
@@ -105,7 +107,8 @@ export default async function ThankYouPage({
                 </li>
                 <li className="flex gap-3 text-[14.5px] leading-relaxed text-brand-sub">
                   <span className="font-black text-brand-purple">2.</span>
-                  Day 1 is available now. A new day opens each day after that.
+                  Day 1 opens now and a new day opens each day after that. If a
+                  day's video isn&apos;t up yet, it appears as soon as it&apos;s ready.
                 </li>
                 <li className="flex gap-3 text-[14.5px] leading-relaxed text-brand-sub">
                   <span className="font-black text-brand-purple">3.</span>

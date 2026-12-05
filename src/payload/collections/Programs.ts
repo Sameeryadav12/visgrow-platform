@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { revalidatePath } from "next/cache";
 
 export const Programs: CollectionConfig = {
   slug: "programs",
@@ -11,6 +12,20 @@ export const Programs: CollectionConfig = {
       "The things people can buy. Pricing shown on the site comes from here — change it once and it updates everywhere.",
   },
   access: { read: () => true },
+  hooks: {
+    // Prices, badges and the Accelerator switch show on many pages. Refresh
+    // them all the moment Mustafa saves, instead of waiting for a cache.
+    afterChange: [
+      ({ doc }) => {
+        try {
+          revalidatePath("/", "layout");
+        } catch {
+          // Not running inside the website.
+        }
+        return doc;
+      },
+    ],
+  },
   fields: [
     {
       type: "row",
@@ -145,6 +160,18 @@ export const Programs: CollectionConfig = {
         position: "sidebar",
         description:
           "Puts a badge on this program on the home page, the comparison table and its own page. Tick it on the one you want to spotlight.",
+      },
+    },
+    {
+      name: "sellNow",
+      type: "checkbox",
+      label: "Take payments now",
+      defaultValue: false,
+      admin: {
+        position: "sidebar",
+        condition: (data) => data?.slug === "14-day-accelerator",
+        description:
+          "Normally the Accelerator opens for payment by itself once all 14 days have videos. Tick this to take payments before then. Buyers get access straight away and each day unlocks as you add it.",
       },
     },
     {

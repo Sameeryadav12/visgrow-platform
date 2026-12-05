@@ -224,16 +224,29 @@ function ResultPanel({
       </div>
 
       {/* what's working — a result that's all criticism gets ignored */}
-      <div className="mb-8 rounded-[18px] border border-[var(--color-line)] bg-white p-7">
-        <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[1.5px] text-brand-purple">
-          Already working — {result.strongest.label}
-        </p>
-        <p className="text-[15px] leading-[1.7] text-brand-sub">
-          This is your strongest area. Keep doing it, and lean on it while you
-          fix the rest — it&apos;s the part of your application that&apos;s
-          already pulling its weight.
-        </p>
-      </div>
+      {result.strongestPercent >= 40 ? (
+        <div className="mb-8 rounded-[18px] border border-[var(--color-line)] bg-white p-7">
+          <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[1.5px] text-brand-purple">
+            Already working — {result.strongest.label}
+          </p>
+          <p className="text-[15px] leading-[1.7] text-brand-sub">
+            This is your strongest area. Keep doing it, and lean on it while you
+            fix the rest — it&apos;s the part of your application that&apos;s
+            already pulling its weight.
+          </p>
+        </div>
+      ) : (
+        <div className="mb-8 rounded-[18px] border border-[var(--color-line)] bg-white p-7">
+          <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[1.5px] text-brand-purple">
+            Where to start
+          </p>
+          <p className="text-[15px] leading-[1.7] text-brand-sub">
+            Nothing here is a strength yet, and that&apos;s fine. It means the
+            gains are big and easy to see. Do the one thing above this week,
+            then take the scorecard again.
+          </p>
+        </div>
+      )}
 
       <SaveResult result={result} answers={answers} />
 

@@ -14,11 +14,9 @@ import {
   getFaqs,
   getPrograms,
   getTestimonials,
-  getReadyDayCount,
-  ACCELERATOR_TOTAL_DAYS,
+  isAcceleratorOpen,
   logoSrc,
 } from "@/lib/cms";
-import { ACCELERATOR_COMING_SOON } from "@/lib/site-config";
 import { getHomeCopy, homeDefaults, pick, pickList } from "@/lib/home-copy";
 import { FaqSchema, OrganisationSchema } from "@/components/StructuredData";
 
@@ -342,8 +340,7 @@ export default async function Home() {
 
   // The Accelerator opens by itself once all 14 days have videos. From then on
   // the "Coming Soon!" wording must disappear without anyone editing it.
-  const acceleratorOpen =
-    !ACCELERATOR_COMING_SOON && (await getReadyDayCount()) >= ACCELERATOR_TOTAL_DAYS;
+  const acceleratorOpen = await isAcceleratorOpen();
   const noSoon = (note: string) =>
     acceleratorOpen && /coming soon/i.test(note) ? "14 days" : note;
 
