@@ -1,7 +1,9 @@
 import type { CollectionConfig } from "payload";
+import { revalidateSiteAfterChange, revalidateSiteAfterDelete } from "../hooks/revalidateSite";
 
 export const CompanyLogos: CollectionConfig = {
   slug: "company-logos",
+  hooks: { afterChange: [revalidateSiteAfterChange], afterDelete: [revalidateSiteAfterDelete] },
   labels: { singular: "Company logo", plural: "Company logos" },
   admin: {
     group: "4 · Pictures",

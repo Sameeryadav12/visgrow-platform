@@ -1,4 +1,5 @@
 import type { CollectionConfig, Field } from "payload";
+import { revalidateSiteAfterChange, revalidateSiteAfterDelete } from "../hooks/revalidateSite";
 
 /**
  * Copy for every page other than the home page.
@@ -65,6 +66,7 @@ const plainItems = (label: string, description: string): Field => ({
 
 export const PageCopy: CollectionConfig = {
   slug: "page-copy",
+  hooks: { afterChange: [revalidateSiteAfterChange], afterDelete: [revalidateSiteAfterDelete] },
   labels: { singular: "Page", plural: "Website pages" },
   admin: {
     group: "3 · Website words",

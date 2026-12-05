@@ -1,7 +1,9 @@
 import type { CollectionConfig } from "payload";
+import { revalidateSiteAfterChange, revalidateSiteAfterDelete } from "../hooks/revalidateSite";
 
 export const Faqs: CollectionConfig = {
   slug: "faqs",
+  hooks: { afterChange: [revalidateSiteAfterChange], afterDelete: [revalidateSiteAfterDelete] },
   labels: { singular: "FAQ", plural: "FAQs" },
   admin: {
     group: "3 · Website words",

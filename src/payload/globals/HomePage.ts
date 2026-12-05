@@ -1,4 +1,5 @@
 import type { Field, GlobalConfig } from "payload";
+import { revalidateSiteAfterChange } from "../hooks/revalidateSite";
 
 /**
  * Every word on the home page.
@@ -35,6 +36,7 @@ const body: Field = {
 
 export const HomePage: GlobalConfig = {
   slug: "home-page",
+  hooks: { afterChange: [revalidateSiteAfterChange] },
   label: "Home page copy",
   admin: {
     group: "3 · Website words",
