@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { publishedGuides } from "@/lib/guides";
+import { getPublishedGuides } from "@/lib/articles";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://visgrowinternships.com.au";
 
@@ -10,7 +10,7 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://visgrowinternships.com
  * frequency are editorial judgements: the pages that sell come first,
  * legal pages are excluded entirely (they're set to noindex anyway).
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
   const pages: { path: string; priority: number; freq: MetadataRoute.Sitemap[0]["changeFrequency"] }[] = [
@@ -44,7 +44,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Every published guide is a real indexable page and the main reason
   // someone lands here from a search rather than an ad.
-  for (const g of publishedGuides()) {
+  for (const g of await getPublishedGuides()) {
     pages.push({ path: `/resources/${g.slug}`, priority: 0.6, freq: "yearly" });
   }
 

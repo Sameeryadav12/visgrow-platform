@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPayload } from "payload";
 import config from "@payload-config";
-import { sendDailyDigest, sendStudentNudge } from "@/lib/email";
+import { sendDailyDigest, sendStudentNudge, sendAcceleratorDaily } from "@/lib/email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,14 +10,16 @@ export const maxDuration = 60;
 /**
  * The once-a-day job.
  *
- * Two things happen here:
+ * Three things happen here:
  *   1. Mustafa gets a digest of who he owes a call — so he never has to
  *      remember to open the admin.
  *   2. Students who have gone quiet get a warm nudge — this is the one that
  *      protects the completion rate, and completions are what produce
  *      testimonials.
  *
- * Trigger it once a day from whatever scheduler the host provides. It is
+ *   3. Accelerator students get a "Day N is open" email each day, days 2-14.
+ *
+ * Runs on the schedule in vercel.json. It is
  * safe to run more than once: nudges are recorded, so nobody gets two.
  */
 
@@ -50,6 +52,7 @@ export async function GET(request: Request) {
     followUpsDue: 0,
     newUncontacted: 0,
     studentsNudged: 0,
+    dailySent: 0,
     digestSent: false,
     errors: [] as string[],
   };
@@ -90,15 +93,56 @@ export async function GET(request: Request) {
       collection: "students",
       where: { status: { equals: "active" } },
       limit: 500,
-      depth: 0,
+      depth: 1, // so we can see which programs they have
       pagination: false,
     });
+
+    // The titles of each Accelerator day, for the daily email.
+    const lessonRes = await payload.find({
+      collection: "lessons",
+      where: { and: [{ published: { equals: true } }, { day: { less_than_equal: 14 } }] },
+      limit: 20,
+      depth: 0,
+    });
+    const dayTitle = new Map<number, string>();
+    for (const l of lessonRes.docs) if (l.day && l.title) dayTitle.set(l.day, l.title);
 
     const stalled: { name: string; email: string; days: number }[] = [];
 
     for (const s of active.docs) {
-      // Never nudge before their program has actually started.
+      // Never email before their program has actually started.
       if (!s.startDate || new Date(s.startDate) > new Date()) continue;
+
+      // ---- Accelerator: today's "Day N is open" email, once per day.
+      const onAccelerator = (s.programs ?? []).some(
+        (p) => typeof p === "object" && p?.slug === "14-day-accelerator",
+      );
+      if (onAccelerator) {
+        const day = daysBetween(s.startDate) + 1; // the start day is day 1
+        const lp = (s.learningProgress ?? {}) as Record<string, unknown>;
+        const lastEmailed = Number(lp.dailyEmailed ?? 0);
+        if (day >= 2 && day <= 14 && day > lastEmailed) {
+          try {
+            await sendAcceleratorDaily({
+              name: s.name,
+              email: s.email,
+              day,
+              title: dayTitle.get(day),
+            });
+            await payload.update({
+              collection: "students",
+              id: s.id,
+              data: { learningProgress: { ...lp, dailyEmailed: day } },
+            });
+            report.dailySent += 1;
+            // Today's email is their check-in. Don't also send a "still with
+            // us?" nudge in the same morning.
+            continue;
+          } catch (err) {
+            report.errors.push(`daily ${s.email}: ${String(err).slice(0, 80)}`);
+          }
+        }
+      }
 
       const lastActivity = s.lastSeen ?? s.startDate;
       const quiet = daysBetween(lastActivity);

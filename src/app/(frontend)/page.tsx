@@ -98,7 +98,7 @@ const pillars = [
   {
     num: "01 — Coaching",
     title: "Career Coaching",
-    body: "Career Strategy & Gap Analysis, a resume that survives ATS, and interview coaching that builds genuine confidence — plus our signature 14-Day Accelerator.",
+    body: "Career Strategy & Gap Analysis, a resume that survives ATS, and interview coaching that builds genuine confidence — plus the 14-Day Career Accelerator.",
     href: "/students-graduates/career-coaching",
     cta: "Explore Career Coaching",
   },
@@ -210,13 +210,13 @@ const plans = [
     period: "Coming Soon!",
     features: [
       "14 structured modules, one a day",
-      "Daily coaching check-ins",
+      "Daily check-in emails",
       "Resume + LinkedIn + cover letter rebuild",
-      "Mock interview on Day 14",
+      "Interview practice on Day 14",
     ],
     href: "/students-graduates/14-day-accelerator",
     cta: "See the 14 days →",
-    feat: true,
+    feat: false,
   },
   {
     name: "Ongoing Career Coaching",
@@ -230,7 +230,7 @@ const plans = [
     ],
     href: "/students-graduates/career-coaching",
     cta: "See what's included →",
-    feat: false,
+    feat: true,
   },
   {
     name: "Visgrow-Hosted Internship",
@@ -251,8 +251,8 @@ const plans = [
 
 const compareCols = [
   { key: "gap", name: "Gap Analysis", price: "$199 · one session", feat: false },
-  { key: "accel", name: "14-Day Accelerator", price: "$699 · Coming Soon!", feat: true },
-  { key: "coaching", name: "Ongoing Coaching", price: "$2,499 · 6 months", feat: false },
+  { key: "accel", name: "14-Day Accelerator", price: "$699 · Coming Soon!", feat: false },
+  { key: "coaching", name: "Ongoing Coaching", price: "$2,499 · 6 months", feat: true },
   { key: "intern", name: "Hosted Internship", price: "$3,499 incl. coaching", feat: false },
 ];
 

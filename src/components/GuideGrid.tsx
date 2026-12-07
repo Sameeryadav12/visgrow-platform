@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import type { Guide, Topic } from "@/lib/guides";
 
@@ -63,6 +64,23 @@ function seed(text: string) {
 
 function Cover({ guide }: { guide: Guide }) {
   const [from, to] = PALETTES[seed(guide.slug) % PALETTES.length];
+  // A picture uploaded in the admin wins; otherwise the branded cover is drawn.
+  if (guide.image) {
+    return (
+      <div className="relative h-[172px] overflow-hidden bg-brand-lavender">
+        <Image
+          src={guide.image}
+          alt=""
+          fill
+          sizes="(max-width: 768px) 100vw, 380px"
+          className="object-cover"
+        />
+        <span className="absolute bottom-3 left-4 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[1px] text-white backdrop-blur">
+          {guide.topic}
+        </span>
+      </div>
+    );
+  }
   return (
     <div
       className="relative flex h-[172px] items-center justify-center overflow-hidden"

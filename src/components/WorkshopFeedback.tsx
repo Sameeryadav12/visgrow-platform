@@ -1,4 +1,4 @@
-import type { WorkshopQuote } from "@/lib/workshop-feedback";
+import { attribution, type WorkshopQuote } from "@/lib/workshop-feedback";
 
 /**
  * Real workshop feedback, quoted exactly, attributed to an event rather than
@@ -35,7 +35,7 @@ export default function WorkshopFeedback({
                 &ldquo;{q.quote}&rdquo;
               </blockquote>
               <figcaption className="mt-auto border-t border-[var(--color-line)] pt-3 text-[12px] font-semibold text-brand-sub">
-                {q.source}
+                {attribution(q)}
               </figcaption>
             </figure>
           ))}

@@ -79,7 +79,7 @@ export const homeDefaults = {
       {
         number: "01 — Coaching",
         title: "Career Coaching",
-        body: "Career Strategy & Gap Analysis, a resume that survives ATS, and interview coaching that builds genuine confidence — plus our signature 14-Day Accelerator.",
+        body: "Career Strategy & Gap Analysis, a resume that survives ATS, and interview coaching that builds genuine confidence — plus the 14-Day Career Accelerator.",
         href: "/students-graduates/career-coaching",
         ctaLabel: "Explore Career Coaching",
       },

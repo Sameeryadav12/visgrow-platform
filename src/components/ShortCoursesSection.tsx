@@ -63,7 +63,7 @@ export default function ShortCoursesSection({ courses }: { courses: ShortCourse[
             href="/catalogue#skills"
             className="inline-block rounded-full bg-brand-gradient px-9 py-4 text-[15px] font-extrabold text-white shadow-[0_14px_34px_rgba(105,24,220,0.25)] transition-transform hover:-translate-y-1"
           >
-            See the full catalogue ({courses.length}) →
+            See all short courses ({courses.length}) →
           </Link>
           <p className="mt-3 text-[13px] font-semibold text-brand-sub">Buy 5 courses, get 1 free.</p>
         </div>

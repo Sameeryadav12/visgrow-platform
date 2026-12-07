@@ -240,6 +240,8 @@ export async function POST(request: Request) {
       },
 
       billing_address_collection: "auto",
+      // Coaching and internships need a call, so ask for a number at checkout.
+      phone_number_collection: { enabled: true },
       allow_promotion_codes: true,
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
     });

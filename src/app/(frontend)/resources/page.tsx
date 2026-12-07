@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { publishedGuides } from "@/lib/guides";
+import Image from "next/image";
+import { getPublishedGuides } from "@/lib/articles";
 import GuideGrid from "@/components/GuideGrid";
 import { getPageCopy, t } from "@/lib/page-copy";
 
@@ -12,11 +13,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/resources" },
 };
 
+// Articles come from the admin; refresh within a minute (instantly on save).
+export const revalidate = 60;
+
 export default async function ResourcesPage() {
   const copy = await getPageCopy("/resources");
 
   // Newest first, the way a reader expects a library of articles to be ordered.
-  const all = publishedGuides().sort((a, b) =>
+  const all = (await getPublishedGuides()).sort((a, b) =>
     b.published.localeCompare(a.published),
   );
   // The newest guide is highlighted at the top, but it stays in the grid too —
@@ -59,14 +63,26 @@ export default async function ResourcesPage() {
               className="group grid gap-8 rounded-[22px] border border-[var(--color-line)] bg-white p-7 transition-all hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(105,24,220,0.14)] lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:p-9"
             >
               <div className="relative flex h-[240px] items-center justify-center overflow-hidden rounded-[16px] bg-brand-gradient">
-                <span className="absolute -left-10 -top-12 h-44 w-44 rounded-full bg-white/10" />
-                <span className="absolute -bottom-16 right-0 h-48 w-48 rounded-full bg-white/10" />
-                <span
-                  className="relative px-8 text-center text-[26px] leading-tight text-white"
-                  style={{ fontFamily: "var(--font-heading)" }}
-                >
-                  {lead.topic}
-                </span>
+                {lead.image ? (
+                  <Image
+                    src={lead.image}
+                    alt=""
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 480px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <>
+                    <span className="absolute -left-10 -top-12 h-44 w-44 rounded-full bg-white/10" />
+                    <span className="absolute -bottom-16 right-0 h-48 w-48 rounded-full bg-white/10" />
+                    <span
+                      className="relative px-8 text-center text-[26px] leading-tight text-white"
+                      style={{ fontFamily: "var(--font-heading)" }}
+                    >
+                      {lead.topic}
+                    </span>
+                  </>
+                )}
               </div>
               <div>
                 <span className="mb-3 inline-block rounded-full bg-brand-lavender px-3 py-1 text-[11px] font-extrabold uppercase tracking-[1.2px] text-brand-purple">

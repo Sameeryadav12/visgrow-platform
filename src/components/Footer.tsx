@@ -30,7 +30,7 @@ const columns = [
   {
     title: "Academy",
     links: [
-      { label: "Course Catalogue", href: "/catalogue" },
+      { label: "Online Short Course Catalogue", href: "/catalogue" },
       { label: "Skills Development", href: "/academy/skills-development" },
       { label: "Workshop Packages & Pricing", href: "/academy#pricing" },
       { label: "Book a Workshop", href: "/academy#book" },

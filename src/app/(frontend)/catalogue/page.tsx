@@ -5,15 +5,46 @@ import { courseCents, courseIsReady, getPublishedCourses } from "@/lib/short-cou
 import { BUNDLE_BUY, BUNDLE_FREE } from "@/lib/bundle";
 import { getPrograms, isAcceleratorOpen } from "@/lib/cms";
 import { priceToCents } from "@/lib/stripe";
+import { getPageCopy, t, list, seoFrom } from "@/lib/page-copy";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Course & Program Catalogue | Visgrow",
+const SEO_FALLBACK = {
+  title: "Online Short Course Catalogue | Visgrow",
   description:
-    "Everything Visgrow offers in one place: career programs, coaching, hosted internships and individual skills courses. Pay online and start straight away.",
-  alternates: { canonical: "/catalogue" },
+    "Short online courses that fix the skills employers actually notice: interviews, communication, teamwork and more. Self-paced, with a task, a quiz and a certificate. Pay online and start straight away.",
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = await getPageCopy("/catalogue");
+  return { ...seoFrom(copy, SEO_FALLBACK), alternates: { canonical: "/catalogue" } };
+}
+
+// What the page says until Mustafa changes it in the admin (Website pages > Short Courses).
+const PAIN_DEFAULT = [
+  {
+    icon: "😶",
+    title: "Strong degree, silent interviews",
+    body: "You know the content. Then someone asks how you handle conflict and your mind goes blank.",
+  },
+  {
+    icon: "📄",
+    title: "Skills every job ad asks for",
+    body: "Communication, teamwork, initiative. Nobody taught you how to show them, so your resume just claims them.",
+  },
+  {
+    icon: "🔁",
+    title: "Applying, waiting, hearing nothing",
+    body: "Hundreds of applications that look like everyone else's. Different results need a different approach.",
+  },
+];
+
+const BENEFITS_DEFAULT = [
+  { icon: "🎯", title: "One skill at a time", body: "Pick the exact thing holding you back. No long program to sit through." },
+  { icon: "🛠️", title: "A real task in every course", body: "You practise it, not just watch it. That is what makes it stick on interview day." },
+  { icon: "🏅", title: "A certificate you can show", body: "Pass the quiz and download a certificate for your resume and LinkedIn." },
+  { icon: "⚡", title: "Start the moment you pay", body: "Self-paced, on any device. Your tax invoice is emailed straight away." },
+];
 
 // Which short URL the get-started page uses for each program.
 const GET_STARTED_KEY: Record<string, string> = {
@@ -29,11 +60,14 @@ export default async function CataloguePage({
   searchParams: Promise<{ payment?: string }>;
 }) {
   const { payment } = await searchParams;
-  const [programs, courses, acceleratorOpen] = await Promise.all([
+  const [programs, courses, acceleratorOpen, copy] = await Promise.all([
     getPrograms("student"),
     getPublishedCourses(),
     isAcceleratorOpen(),
+    getPageCopy("/catalogue"),
   ]);
+  const pain = list(copy?.pain?.items, PAIN_DEFAULT) as typeof PAIN_DEFAULT;
+  const benefits = list(copy?.benefits?.items, BENEFITS_DEFAULT) as typeof BENEFITS_DEFAULT;
 
   const items: CatalogueCourse[] = courses.map((c) => ({
     slug: c.slug ?? String(c.id),
@@ -55,37 +89,123 @@ export default async function CataloguePage({
           <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-semibold text-white/70">
             <Link href="/" className="hover:text-white">Home</Link>
             <span className="mx-2" aria-hidden="true">/</span>
-            <span className="text-white">Catalogue</span>
+            <span className="text-white">Short Courses</span>
           </nav>
-          <h1 className="mb-4 max-w-[760px] text-[clamp(32px,4.6vw,54px)] leading-[1.04]">
-            Everything Visgrow offers. One place.
+          <span className="mb-4 block text-[13px] font-extrabold uppercase tracking-[2px] text-white/80">
+            {t(copy?.hero?.eyebrow, "Online short courses")}
+          </span>
+          <h1 className="mb-4 max-w-[800px] text-[clamp(32px,4.6vw,54px)] leading-[1.04]">
+            {t(copy?.hero?.heading, "The skills that get you hired. Fixed one course at a time.")}
           </h1>
-          <p className="max-w-[640px] text-[17px] leading-[1.65] text-white/90">
-            Career programs for when you want guidance, and short skills courses for when you want one
-            thing fixed. Pay online and start straight away.
+          <p className="max-w-[660px] text-[17px] leading-[1.65] text-white/90">
+            {t(
+              copy?.hero?.body,
+              "Employers rarely pass on you because of your degree. They pass on how you communicate, handle pressure and show up. These short, practical courses fix exactly that.",
+            )}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <a href="#programs" className="rounded-full bg-white px-6 py-3 text-[14px] font-extrabold text-brand-purple">
-              Career programs
+            <a href="#skills" className="rounded-full bg-white px-6 py-3 text-[14px] font-extrabold text-brand-purple">
+              {t(copy?.hero?.primaryCtaLabel, "Browse the courses")}
             </a>
             <a href="#skills" className="rounded-full border-2 border-white/70 px-6 py-3 text-[14px] font-extrabold text-white hover:bg-white/15">
-              Skills courses · Buy {BUNDLE_BUY}, get {BUNDLE_FREE} free
+              {t(copy?.hero?.secondaryCtaLabel, `Buy ${BUNDLE_BUY}, get ${BUNDLE_FREE} free`)}
             </a>
+          </div>
+          <p className="mt-4 text-[13px] text-white/80">
+            {t(copy?.hero?.reassurance, "Pay online. Start straight away. Tax invoice emailed.")}
+          </p>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ pain */}
+      <section className="bg-white py-16 lg:py-20">
+        <div className="mx-auto max-w-[1100px] px-6 lg:px-10">
+          <span className="mb-3 block text-[13px] font-extrabold uppercase tracking-[2px] text-brand-pink">
+            {t(copy?.pain?.eyebrow, "Sound familiar?")}
+          </span>
+          <h2 className="mb-10 max-w-[720px] text-[clamp(28px,3.6vw,42px)] text-[var(--color-ink)]">
+            {t(copy?.pain?.heading, "Being qualified isn't the same as being chosen.")}
+          </h2>
+          <div className="grid gap-6 md:grid-cols-3">
+            {pain.map((c, i) => (
+              <div key={`${c.title}-${i}`} className="rounded-[20px] bg-brand-lavender p-7">
+                <span className="mb-3 block text-[28px]" aria-hidden="true">{c.icon}</span>
+                <h3 className="mb-2 text-[19px] leading-snug text-[var(--color-ink)]">{c.title}</h3>
+                <p className="text-[14.5px] leading-[1.65] text-brand-sub">{c.body}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-8 max-w-[720px] text-[16px] font-semibold leading-[1.65] text-[var(--color-ink)]">
+            {t(copy?.pain?.closing, "The good news: these are skills, and skills can be learned. Quickly.")}
+          </p>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------- benefits */}
+      <section className="bg-brand-lavender py-16 lg:py-20">
+        <div className="mx-auto max-w-[1100px] px-6 lg:px-10">
+          <span className="mb-3 block text-[13px] font-extrabold uppercase tracking-[2px] text-brand-pink">
+            {t(copy?.benefits?.eyebrow, "What you get")}
+          </span>
+          <h2 className="mb-10 max-w-[720px] text-[clamp(28px,3.6vw,42px)] text-[var(--color-ink)]">
+            {t(copy?.benefits?.heading, "Short enough to finish. Practical enough to use.")}
+          </h2>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {benefits.map((c, i) => (
+              <div key={`${c.title}-${i}`} className="rounded-[18px] bg-white p-6">
+                <span className="mb-3 block text-[26px]" aria-hidden="true">{c.icon}</span>
+                <h3 className="mb-2 text-[17px] leading-snug text-[var(--color-ink)]">{c.title}</h3>
+                <p className="text-[14px] leading-[1.6] text-brand-sub">{c.body}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ------------------------------------------------------- programs */}
-      <section id="programs" className="scroll-mt-24 bg-white py-16 lg:py-20">
+      {/* --------------------------------------------------------- skills */}
+      <section id="skills" className="scroll-mt-24 bg-white py-16 lg:py-20">
         <div className="mx-auto max-w-[1240px] px-6 lg:px-10">
           <span className="mb-3 block text-[13px] font-extrabold uppercase tracking-[2px] text-brand-pink">
-            Career programs
+            Choose your courses
+          </span>
+          <h2 className="mb-3 max-w-[760px] text-[clamp(28px,3.6vw,42px)] text-[var(--color-ink)]">
+            Pick what&apos;s holding you back.
+          </h2>
+          <p className="mb-3 max-w-[640px] text-[16px] leading-[1.7] text-brand-sub">
+            Self-paced, with a task and quiz in each, and a certificate when you finish.
+          </p>
+          <p className="mb-10 inline-block rounded-full bg-white px-5 py-2 text-[13px] font-extrabold text-brand-purple">
+            Buy {BUNDLE_BUY}, get {BUNDLE_FREE} free. Added automatically at checkout.
+          </p>
+
+          {payment === "cancelled" && (
+            <p className="mb-8 rounded-[12px] bg-white p-4 text-center text-[14px] font-semibold text-brand-sub">
+              No payment was taken. Your choices are still here whenever you&apos;re ready.
+            </p>
+          )}
+
+          {items.length === 0 ? (
+            <p className="rounded-[16px] bg-white p-10 text-center text-[15px] text-brand-sub">
+              New courses are being added. Check back soon, or{" "}
+              <Link href="/contact" className="font-bold text-brand-purple underline">tell us what you need</Link>.
+            </p>
+          ) : (
+            <CourseCatalogue courses={items} />
+          )}
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------- programs */}
+      <section id="programs" className="scroll-mt-24 bg-brand-lavender py-16 lg:py-20">
+        <div className="mx-auto max-w-[1240px] px-6 lg:px-10">
+          <span className="mb-3 block text-[13px] font-extrabold uppercase tracking-[2px] text-brand-pink">
+            Our other programs
           </span>
           <h2 className="mb-3 max-w-[720px] text-[clamp(28px,3.6vw,42px)] text-[var(--color-ink)]">
-            Work with Mustafa and the team.
+            Want more than a course? Work with Mustafa and the team.
           </h2>
           <p className="mb-10 max-w-[620px] text-[16px] leading-[1.7] text-brand-sub">
-            From one focused session to six months of coaching. Not sure which? Start with the Gap Analysis.
+            From one focused session to six months of coaching, and real placements. Not sure which? Start with the Gap Analysis.
           </p>
 
           <div className="grid gap-6 md:grid-cols-2">
@@ -144,39 +264,6 @@ export default async function CataloguePage({
               );
             })}
           </div>
-        </div>
-      </section>
-
-      {/* --------------------------------------------------------- skills */}
-      <section id="skills" className="scroll-mt-24 bg-brand-lavender py-16 lg:py-20">
-        <div className="mx-auto max-w-[1240px] px-6 lg:px-10">
-          <span className="mb-3 block text-[13px] font-extrabold uppercase tracking-[2px] text-brand-pink">
-            Skills courses
-          </span>
-          <h2 className="mb-3 max-w-[760px] text-[clamp(28px,3.6vw,42px)] text-[var(--color-ink)]">
-            The skills employers notice. One course at a time.
-          </h2>
-          <p className="mb-3 max-w-[640px] text-[16px] leading-[1.7] text-brand-sub">
-            Self-paced, with a task and quiz in each, and a certificate when you finish.
-          </p>
-          <p className="mb-10 inline-block rounded-full bg-white px-5 py-2 text-[13px] font-extrabold text-brand-purple">
-            Buy {BUNDLE_BUY}, get {BUNDLE_FREE} free. Added automatically at checkout.
-          </p>
-
-          {payment === "cancelled" && (
-            <p className="mb-8 rounded-[12px] bg-white p-4 text-center text-[14px] font-semibold text-brand-sub">
-              No payment was taken. Your choices are still here whenever you&apos;re ready.
-            </p>
-          )}
-
-          {items.length === 0 ? (
-            <p className="rounded-[16px] bg-white p-10 text-center text-[15px] text-brand-sub">
-              New courses are being added. Check back soon, or{" "}
-              <Link href="/contact" className="font-bold text-brand-purple underline">tell us what you need</Link>.
-            </p>
-          ) : (
-            <CourseCatalogue courses={items} />
-          )}
         </div>
       </section>
 

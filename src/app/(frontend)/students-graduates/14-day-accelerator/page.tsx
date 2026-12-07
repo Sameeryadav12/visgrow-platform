@@ -37,16 +37,16 @@ const benefits = [
     body: "Each day has a single focus. You always know what today's work is, which is why people actually finish this.",
   },
   {
-    title: "Daily check-ins keep you honest",
-    body: "Structure plus accountability. It's much harder to quietly drop off when someone's expecting you tomorrow.",
+    title: "A daily email keeps you moving",
+    body: "Each morning an email tells you the next day is open. Structure plus a daily nudge makes it much harder to quietly drop off.",
   },
   {
     title: "Everything rebuilt, not tweaked",
     body: "Resume, LinkedIn, cover letter and your 30-second pitch — all reworked properly across the fortnight.",
   },
   {
-    title: "A mock interview on Day 14",
-    body: "You finish by proving it out loud, with honest feedback, so you walk into the real thing having already done it once.",
+    title: "Interview practice on Day 14",
+    body: "You finish by practising it out loud against a set of real interview questions, with a guide to check your answers. You walk into the real thing having already done it once.",
   },
 ];
 
@@ -60,7 +60,7 @@ const compareRows = [
   { label: "Format", coaching: "Ongoing, flexible sessions", accelerator: "Structured 14-day sprint" },
   { label: "Best for", coaching: "Deeper, longer-term support", accelerator: "Fast momentum, right now" },
   { label: "Pace", coaching: "You set the pace", accelerator: "We set the pace, together" },
-  { label: "Accountability", coaching: "Session to session", accelerator: "Daily check-ins" },
+  { label: "Accountability", coaching: "Session to session", accelerator: "Daily check-in emails" },
   { label: "Outcome", coaching: "Long-term career strategy", accelerator: "Job-ready in a fortnight" },
 ];
 
@@ -177,7 +177,7 @@ export default async function AcceleratorPage() {
                   "Resume, LinkedIn & Cover Letter — Days 6–8",
                   "Interview & Communication — Days 9–10",
                   "Networking & Hidden Job Market — Days 11–13",
-                  "Mock Interview & Launch — Day 14",
+                  "Interview Practice & Launch — Day 14",
                 ].map((s) => (
                   <div key={s} className="rounded-xl bg-brand-lavender px-4 py-3 text-[13.5px] font-semibold text-[var(--color-ink)]">
                     {s}

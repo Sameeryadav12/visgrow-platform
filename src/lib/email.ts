@@ -25,6 +25,29 @@ export type EnquiryPayload = {
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+
+/**
+ * A button that survives Outlook.
+ *
+ * Outlook for Windows ignores gradients, border-radius and padding on links,
+ * so a gradient-only button turned into white text on a white page: a blank
+ * gap with a thin link that only showed on hover. This sets a solid purple
+ * background on a table cell (which Outlook honours), puts the gradient on
+ * top for every other mail app, and keeps the label white and bold.
+ */
+const btn = (href: string, label: string) => `
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate">
+    <tr>
+      <td align="center" bgcolor="#6918dc"
+          style="border-radius:999px;background-color:#6918dc;background-image:linear-gradient(90deg,#6918dc,#b625b9,#e94b6c,#f6a83d);padding:14px 30px">
+        <a href="${href}" target="_blank"
+           style="font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;line-height:20px;color:#ffffff;text-decoration:none;display:inline-block">
+          <span style="color:#ffffff">${esc(label)}</span>
+        </a>
+      </td>
+    </tr>
+  </table>`;
+
 const row = (label: string, value?: string) =>
   value
     ? `<tr>
@@ -61,10 +84,7 @@ async function notifyTeam(e: EnquiryPayload) {
           : ""
       }
       <p style="margin-top:24px">
-        <a href="${siteUrl}/admin/collections/enquiries${e.id ? `/${e.id}` : ""}"
-           style="display:inline-block;padding:12px 22px;border-radius:999px;background:#6918dc;color:#fff;font:700 14px system-ui;text-decoration:none">
-          Open in admin
-        </a>
+        ${btn(`${siteUrl}/admin/collections/enquiries${e.id ? `/${e.id}` : ""}`, "Open in admin")}
       </p>
     </div>`;
 
@@ -95,10 +115,7 @@ async function confirmToLead(e: EnquiryPayload) {
         In the meantime, the free masterclass covers the mistakes that get most applications filtered out before a human reads them.
       </p>
       <p style="margin:14px 0 0">
-        <a href="${siteUrl}/masterclass"
-           style="display:inline-block;padding:12px 24px;border-radius:999px;background:linear-gradient(90deg,#6918dc,#b625b9,#e94b6c,#f6a83d);color:#fff;font:700 14px system-ui;text-decoration:none">
-          Watch the free masterclass
-        </a>
+        ${btn(`${siteUrl}/masterclass`, `Watch the free masterclass`)}
       </p>
       <p style="margin:28px 0 0;color:#8c85a0;font-size:12px;line-height:1.6">
         Visgrow · Adelaide, South Australia<br>
@@ -148,10 +165,7 @@ export async function sendSignInLink({
         Click below to open your Visgrow portal. No password needed.
       </p>
       <p style="margin:0 0 22px">
-        <a href="${link}"
-           style="display:inline-block;padding:14px 28px;border-radius:999px;background:linear-gradient(90deg,#6918dc,#b625b9,#e94b6c,#f6a83d);color:#fff;font:800 15px system-ui;text-decoration:none">
-          Open my portal
-        </a>
+        ${btn(`${link}`, `Open my portal`)}
       </p>
       <p style="margin:0 0 6px;color:#5c5470;font-size:13px;line-height:1.6">
         This link works once and expires in 30 minutes. If it's expired, just ask for a new one.
@@ -238,10 +252,7 @@ export async function sendScorecardResult({
       </div>
 
       <p style="margin:0 0 22px">
-        <a href="${siteUrl}/students-graduates"
-           style="display:inline-block;padding:14px 28px;border-radius:999px;background:linear-gradient(90deg,#6918dc,#b625b9,#e94b6c,#f6a83d);color:#fff;font:800 15px system-ui;text-decoration:none">
-          See how we fix this with you
-        </a>
+        ${btn(`${siteUrl}/students-graduates`, `See how we fix this with you`)}
       </p>
 
       <p style="margin:0 0 6px;color:#5c5470;font-size:13px;line-height:1.6">
@@ -303,10 +314,7 @@ export async function sendPortalWelcome({
         There's no password. Enter this email address and we'll send you a link.
       </p>
       <p style="margin:0 0 22px">
-        <a href="${siteUrl}/sign-in"
-           style="display:inline-block;padding:14px 28px;border-radius:999px;background:linear-gradient(90deg,#6918dc,#b625b9,#e94b6c,#f6a83d);color:#fff;font:800 15px system-ui;text-decoration:none">
-          Open my portal
-        </a>
+        ${btn(`${siteUrl}/sign-in`, `Open my portal`)}
       </p>
       <p style="margin:0;color:#8c85a0;font-size:12px;line-height:1.6">
         Questions? Reply to this email, or call 1300 891 365.<br>
@@ -379,10 +387,7 @@ export async function sendOrderConfirmation({
         Click below to go straight in. There's no password to make.
       </p>
       <p style="margin:0 0 10px">
-        <a href="${signInUrl || `${siteUrl}/sign-in`}"
-           style="display:inline-block;padding:14px 28px;border-radius:999px;background:linear-gradient(90deg,#6918dc,#b625b9,#e94b6c,#f6a83d);color:#fff;font:800 15px system-ui;text-decoration:none">
-          Open my ${learnerPath === "/my-courses" ? "courses" : "portal"}
-        </a>
+        ${btn(`${signInUrl || `${siteUrl}/sign-in`}`, `Open my ${learnerPath === "/my-courses" ? "courses" : "portal"}`)}
       </p>
       <p style="margin:0 0 22px;color:#5c5470;font-size:12.5px;line-height:1.6">
         This button works once and lasts 24 hours. After that, go to ${siteUrl}/sign-in and we'll email you a fresh link.
@@ -411,6 +416,85 @@ export async function sendOrderConfirmation({
     }
   } catch (err) {
     console.error("[visgrow:portal] order email failed:", err);
+  }
+}
+
+
+/**
+ * Tells the team, straight away, that someone has paid.
+ *
+ * Says what they bought and whether anything is waiting on a human. Coaching,
+ * gap analysis and internships need Mustafa to make contact; short courses and
+ * the Accelerator open automatically, so for those it is just good news.
+ * Never throws: the order is already recorded by the time this runs.
+ */
+export async function sendAdminPurchaseAlert({
+  customerName,
+  customerEmail,
+  customerPhone,
+  items,
+  amount,
+  kind,
+  paymentId,
+  studentId,
+}: {
+  customerName: string;
+  customerEmail: string;
+  customerPhone?: string;
+  items: string[];
+  amount: string;
+  kind: "course" | "accelerator" | "program";
+  paymentId?: number;
+  studentId?: number;
+}) {
+  if (!resend) {
+    console.warn(`[visgrow:order] No RESEND_API_KEY. Team alert skipped for ${customerEmail}.`);
+    return;
+  }
+
+  const action =
+    kind === "program"
+      ? "Action needed: contact them within one business day to book the first session and send the details for what they bought."
+      : kind === "accelerator"
+        ? "Their 14-Day Accelerator opened automatically. A personal hello from you within a business day is a nice touch."
+        : "Their course access opened automatically. Nothing to send.";
+
+  const html = `
+    <div style="max-width:560px;margin:0 auto;font-family:Arial,Helvetica,sans-serif">
+      <div style="height:5px;background:linear-gradient(90deg,#6918dc,#b625b9,#e94b6c,#f6a83d);border-radius:4px"></div>
+      <h2 style="margin:22px 0 4px;color:#241a33;font-size:20px">New purchase: ${esc(amount)}</h2>
+      <p style="margin:0 0 18px;color:#5c5470;font-size:14px">${esc(items.join(", "))}</p>
+      <table style="border-collapse:collapse;width:100%">
+        ${row("Customer", customerName)}
+        ${row("Email", customerEmail)}
+        ${row("Phone", customerPhone)}
+        ${row("Bought", items.join(", "))}
+        ${row("Paid", amount)}
+      </table>
+      <div style="margin-top:20px;padding:16px;background:${kind === "program" ? "#fff4e5" : "#f8f5ff"};border-radius:12px">
+        <p style="margin:0;color:#241a33;font-size:14px;line-height:1.6"><strong>${esc(action)}</strong></p>
+      </div>
+      <p style="margin:24px 0 0">
+        ${btn(`${siteUrl}/admin/collections/payments${paymentId ? `/${paymentId}` : ""}`, "Open payment in admin")}
+      </p>
+      ${
+        studentId
+          ? `<p style="margin:14px 0 0;font-size:13px"><a href="${siteUrl}/admin/collections/students/${studentId}" style="color:#6918dc">Open the customer record</a></p>`
+          : ""
+      }
+    </div>`;
+
+  try {
+    const result = await resend.emails.send({
+      from,
+      to,
+      replyTo: customerEmail || replyTo,
+      subject: `New purchase: ${amount} · ${items.join(", ").slice(0, 80)}`,
+      html,
+    });
+    if (result.error) console.error("[visgrow:order] team alert failed:", result.error);
+  } catch (err) {
+    console.error("[visgrow:order] team alert failed:", err);
   }
 }
 
@@ -493,6 +577,61 @@ export async function sendDailyDigest({
 }
 
 /**
+ * The Accelerator's daily check-in: "Day N is open."
+ *
+ * This is what the Accelerator page means by daily check-ins. It goes out once
+ * a day, from day 2 (day 1 is covered by the order email), until day 14. It is
+ * short on purpose: one reason to open today's lesson, one button.
+ * Throws so the caller can record failures; the daily job catches them.
+ */
+export async function sendAcceleratorDaily({
+  name,
+  email,
+  day,
+  title,
+}: {
+  name: string;
+  email: string;
+  day: number;
+  title?: string | null;
+}) {
+  if (!resend) return { skipped: true as const };
+
+  const first = name.split(" ")[0] || "there";
+  const last = day >= 14;
+  const lines: Record<number, string> = {
+    2: "Day 1 is done, which is the hardest bit. Today builds on it.",
+    7: "You're halfway. Most people who start something never get here.",
+    13: "One day to go. Finish strong.",
+  };
+  const lead =
+    lines[day] ?? (last ? "This is the last day. Finish it, and you'll have a plan you can act on." : "A short session today keeps the momentum going.");
+
+  const html = `
+    <div style="max-width:520px;margin:0 auto;font-family:Arial,Helvetica,sans-serif">
+      <div style="height:5px;background:linear-gradient(90deg,#6918dc,#b625b9,#e94b6c,#f6a83d);border-radius:4px"></div>
+      <h2 style="margin:22px 0 10px;color:#241a33;font-size:21px">Day ${day} is open, ${esc(first)}.</h2>
+      ${title ? `<p style="margin:0 0 12px;color:#6918dc;font-size:15px;font-weight:bold">${esc(title)}</p>` : ""}
+      <p style="margin:0 0 22px;color:#241a33;font-size:15px;line-height:1.65">${esc(lead)} Set aside about 20 minutes.</p>
+      <p style="margin:0 0 22px">${btn(`${siteUrl}/my-program/day/${day}`, `Open Day ${day}`)}</p>
+      <p style="margin:0;color:#8c85a0;font-size:12px;line-height:1.6">
+        Stuck on something? Reply to this email or call 1300 891 365.<br>
+        Visgrow · Adelaide, South Australia
+      </p>
+    </div>`;
+
+  const result = await resend.emails.send({
+    from,
+    replyTo,
+    to: email,
+    subject: last ? "Day 14: your final day" : `Day ${day} of your Accelerator is open`,
+    html,
+  });
+  if (result.error) throw new Error(String(result.error.message ?? result.error));
+  return { sent: true as const };
+}
+
+/**
  * A nudge to a student who has stopped.
  *
  * Deliberately warm and low-pressure. Someone who has stalled usually feels
@@ -528,10 +667,7 @@ export async function sendStudentNudge({
           : ""
       }
       <p style="margin:0 0 22px">
-        <a href="${siteUrl}/sign-in"
-           style="display:inline-block;padding:13px 26px;border-radius:999px;background:linear-gradient(90deg,#6918dc,#b625b9,#e94b6c,#f6a83d);color:#fff;font:800 14.5px system-ui;text-decoration:none">
-          Pick up where I left off
-        </a>
+        ${btn(`${siteUrl}/sign-in`, `Pick up where I left off`)}
       </p>
       <p style="margin:0;color:#5c5470;font-size:13px;line-height:1.6">
         Stuck on something specific? Reply to this, or call 1300 891 365.

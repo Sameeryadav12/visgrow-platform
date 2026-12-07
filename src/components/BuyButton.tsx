@@ -32,7 +32,7 @@ export default function BuyButton({
 
   const go = async () => {
     if (!agreed) {
-      setError("Please tick the box to agree to the Terms and Refund Policy first.");
+      setError("Tick the box above to agree to the Terms and Refund Policy, then press the button again.");
       return;
     }
     setBusy(true);
@@ -86,7 +86,7 @@ export default function BuyButton({
         </label>
         <button
           onClick={go}
-          disabled={busy || !agreed}
+          disabled={busy}
           className="rounded-xl bg-white px-9 py-4 text-[15px] font-extrabold text-brand-purple shadow-[0_16px_36px_rgba(0,0,0,0.3)] transition-transform hover:-translate-y-1 disabled:opacity-60"
         >
           {text}
@@ -121,7 +121,7 @@ export default function BuyButton({
       </label>
       <button
         onClick={go}
-        disabled={busy || !agreed}
+        disabled={busy}
         className="w-full rounded-[10px] bg-brand-gradient py-4 text-[15px] font-extrabold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
       >
         {text}
