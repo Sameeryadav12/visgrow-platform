@@ -78,6 +78,7 @@ export interface Config {
     'page-copy': PageCopy;
     programs: Program;
     'short-courses': ShortCourse;
+    articles: Article;
     faqs: Faq;
     testimonials: Testimonial;
     media: Media;
@@ -101,6 +102,7 @@ export interface Config {
     'page-copy': PageCopySelect<false> | PageCopySelect<true>;
     programs: ProgramsSelect<false> | ProgramsSelect<true>;
     'short-courses': ShortCoursesSelect<false> | ShortCoursesSelect<true>;
+    articles: ArticlesSelect<false> | ArticlesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -1025,6 +1027,119 @@ export interface PageCopy {
   createdAt: string;
 }
 /**
+ * The articles on the Resources page. Click 'Create new' to write one. Untick 'Show on the website' to hide one without deleting it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles".
+ */
+export interface Article {
+  id: number;
+  title: string;
+  /**
+   * One or two sentences under the title, at the top of the article.
+   */
+  standfirst?: string | null;
+  /**
+   * Shown on the Resources page card. About one sentence.
+   */
+  blurb: string;
+  /**
+   * Build the article from sections. Add a heading, a paragraph, a bullet list or a picture, in any order.
+   */
+  body?:
+    | (
+        | {
+            text: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'heading';
+          }
+        | {
+            text: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'paragraph';
+          }
+        | {
+            items: {
+              text: string;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'list';
+          }
+        | {
+            image: number | Media;
+            caption?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'picture';
+          }
+      )[]
+    | null;
+  /**
+   * Shown on the card and at the top of the article. Leave empty to use the coloured cover. Wide pictures work best.
+   */
+  coverImage?: (number | null) | Media;
+  /**
+   * Decides which filter on the Resources page it appears under.
+   */
+  audience: 'students' | 'employers' | 'education-partners';
+  /**
+   * The small label on the card.
+   */
+  topic:
+    | 'Job search'
+    | 'Resumes'
+    | 'Interviews'
+    | 'Networking'
+    | 'Internships'
+    | 'Study & habits'
+    | 'For employers'
+    | 'For institutions';
+  publishedOn: string;
+  /**
+   * For example: 5 min
+   */
+  readTime?: string | null;
+  /**
+   * Fills in by itself from the title. Leave it. Changing it later would break any links people have saved.
+   */
+  slug: string;
+  published?: boolean | null;
+  /**
+   * Pick from the list. 'Automatic' chooses the right one for who the article is for, so an employer article promotes employer services.
+   */
+  promo?:
+    | (
+        | 'auto'
+        | 'gap'
+        | 'coaching'
+        | 'accelerator'
+        | 'internship'
+        | 'short-courses'
+        | 'workshop'
+        | 'employers'
+        | 'education'
+        | 'masterclass'
+        | 'scorecard'
+        | 'contact'
+        | 'none'
+      )
+    | null;
+  /**
+   * Leave empty to use the standard heading for what you picked.
+   */
+  promoHeading?: string | null;
+  /**
+   * Leave empty to use the standard wording.
+   */
+  promoText?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Answer the awkward questions honestly. Vague answers cost more sales than blunt ones.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1267,6 +1382,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'short-courses';
         value: number | ShortCourse;
+      } | null)
+    | ({
+        relationTo: 'articles';
+        value: number | Article;
       } | null)
     | ({
         relationTo: 'faqs';
@@ -1779,6 +1898,65 @@ export interface ShortCoursesSelect<T extends boolean = true> {
   sellBeforeReady?: T;
   published?: T;
   order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles_select".
+ */
+export interface ArticlesSelect<T extends boolean = true> {
+  title?: T;
+  standfirst?: T;
+  blurb?: T;
+  body?:
+    | T
+    | {
+        heading?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+              blockName?: T;
+            };
+        paragraph?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+              blockName?: T;
+            };
+        list?:
+          | T
+          | {
+              items?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        picture?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  coverImage?: T;
+  audience?: T;
+  topic?: T;
+  publishedOn?: T;
+  readTime?: T;
+  slug?: T;
+  published?: T;
+  promo?: T;
+  promoHeading?: T;
+  promoText?: T;
   updatedAt?: T;
   createdAt?: T;
 }

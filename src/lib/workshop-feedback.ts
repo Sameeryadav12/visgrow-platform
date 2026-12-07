@@ -16,7 +16,20 @@
  * Add more only with consent confirmed in the source survey.
  */
 
-export type WorkshopQuote = { quote: string; source: string };
+export type WorkshopQuote = {
+  quote: string;
+  source: string;
+  /**
+   * Add the person's name ONLY once they have said yes to being named. When
+   * set, the card reads "Name, event" instead of "Participant, event".
+   * Example: name: "Jane Citizen".
+   */
+  name?: string;
+};
+
+/** "Participant, ACS workshop (2022)" becomes "Jane Citizen, ACS workshop (2022)". */
+export const attribution = (q: WorkshopQuote) =>
+  q.name?.trim() ? q.source.replace(/^Participant/, q.name.trim()) : q.source;
 
 export const studyAdelaideFeedback: WorkshopQuote[] = [
   {

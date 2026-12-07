@@ -13,7 +13,8 @@
 export type Block =
   | { h: string }
   | { p: string }
-  | { ul: string[] };
+  | { ul: string[] }
+  | { img: { src: string; alt: string; caption?: string } };
 
 export type Topic =
   | "Job search"
@@ -39,6 +40,12 @@ export type Guide = {
   body?: Block[];
   /** One line under the title on the article page. */
   standfirst?: string;
+  /** Cover picture uploaded in the admin. Without one, a coloured cover is drawn. */
+  image?: string | null;
+  /** What the box at the bottom promotes (see article-promos.ts). */
+  promo?: string | null;
+  promoHeading?: string | null;
+  promoText?: string | null;
 };
 
 export const guides: Guide[] = [

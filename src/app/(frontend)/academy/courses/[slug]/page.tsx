@@ -48,7 +48,7 @@ export default async function CoursePage({ params }: Params) {
           <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-semibold text-white/70">
             <Link href="/" className="hover:text-white">Home</Link>
             <span className="mx-2" aria-hidden="true">/</span>
-            <Link href="/catalogue" className="hover:text-white">Catalogue</Link>
+            <Link href="/catalogue" className="hover:text-white">Short Courses</Link>
             <span className="mx-2" aria-hidden="true">/</span>
             <span className="text-white">{course.title}</span>
           </nav>

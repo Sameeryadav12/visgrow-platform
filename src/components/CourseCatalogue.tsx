@@ -30,6 +30,8 @@ export default function CourseCatalogue({ courses }: { courses: CatalogueCourse[
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [agreed, setAgreed] = useState(false);
+  // Set when they press Pay without ticking the box, so the box can stand out.
+  const [needsAgree, setNeedsAgree] = useState(false);
 
   const chosen = useMemo(
     () => courses.filter((c) => picked.includes(c.slug) && c.cents),
@@ -42,7 +44,8 @@ export default function CourseCatalogue({ courses }: { courses: CatalogueCourse[
 
   const checkout = async () => {
     if (!agreed) {
-      setError("Please tick the box to agree to the Terms and Refund Policy first.");
+      setNeedsAgree(true);
+      setError("Tick the box below to agree to the Terms and Refund Policy, then press Pay again.");
       return;
     }
     setBusy(true);
@@ -174,7 +177,7 @@ export default function CourseCatalogue({ courses }: { courses: CatalogueCourse[
             </div>
             <button
               onClick={checkout}
-              disabled={busy || !agreed}
+              disabled={busy}
               className="rounded-full bg-brand-gradient px-8 py-3.5 text-[14.5px] font-extrabold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {busy ? "Taking you to checkout…" : "Pay securely →"}
@@ -183,12 +186,17 @@ export default function CourseCatalogue({ courses }: { courses: CatalogueCourse[
           {error && (
             <p className="mt-3 rounded-[10px] bg-[#fff5f7] p-3 text-[13px] font-semibold text-brand-pink">{error}</p>
           )}
-          <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-[12.5px] leading-snug text-[var(--color-ink)]">
+          <label
+            className={`mt-3 flex cursor-pointer items-start gap-2.5 rounded-[10px] p-2 text-[12.5px] leading-snug text-[var(--color-ink)] transition-colors ${
+              needsAgree && !agreed ? "bg-[#fff5f7] ring-2 ring-brand-pink" : ""
+            }`}
+          >
             <input
               type="checkbox"
               checked={agreed}
               onChange={(e) => {
                 setAgreed(e.target.checked);
+                setNeedsAgree(false);
                 setError("");
               }}
               className="mt-0.5 h-4 w-4 shrink-0 accent-[#6918dc]"

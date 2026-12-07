@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { stripe } from "@/lib/stripe";
 import SendLinkButton from "@/components/SendLinkButton";
+import { fulfilCheckoutSession } from "@/lib/fulfil-order";
 
 export const metadata: Metadata = {
   title: "Thank you | Visgrow",
@@ -13,9 +14,9 @@ export const dynamic = "force-dynamic";
 /**
  * Shown after Stripe sends them back.
  *
- * This page confirms and reassures — it does not grant anything. Access is
- * granted by the webhook, because a browser redirect can be faked by typing
- * a URL and a signed webhook cannot.
+ * It re-checks the payment with Stripe (using our secret key, so a made-up
+ * URL proves nothing) and makes sure the order is recorded. The webhook does
+ * the same; whichever arrives first wins and the other does nothing.
  */
 export default async function ThankYouPage({
   searchParams,
@@ -34,6 +35,14 @@ export default async function ThankYouPage({
     try {
       const session = await stripe.checkout.sessions.retrieve(sessionId);
       paid = session.payment_status === "paid";
+      if (paid) {
+        try {
+          await fulfilCheckoutSession(session);
+        } catch (err) {
+          // Never break the page the customer sees. Stripe's webhook retries.
+          console.error("[visgrow:thank-you] could not record order:", err);
+        }
+      }
       name = session.customer_details?.name?.split(" ")[0] ?? "";
       email = (session.customer_details?.email ?? session.customer_email ?? "").toLowerCase();
       programName = session.metadata?.programTitle ?? "";
@@ -93,8 +102,10 @@ export default async function ThankYouPage({
                 </li>
                 <li className="flex gap-3 text-[14.5px] leading-relaxed text-brand-sub">
                   <span className="font-black text-brand-purple">3.</span>
-                  Open <strong>My courses</strong>, watch each lesson, do the
-                  task, pass the quiz and download your certificate.
+                  <span>
+                    Open <strong>My courses</strong>, watch each lesson, do the
+                    task, pass the quiz and download your certificate.
+                  </span>
                 </li>
               </>
             ) : isAccelerator ? (

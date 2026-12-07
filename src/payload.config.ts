@@ -20,6 +20,7 @@ import { CourseFiles } from "./payload/collections/CourseFiles";
 import { Payments } from "./payload/collections/Payments";
 import { Testimonials } from "./payload/collections/Testimonials";
 import { Faqs } from "./payload/collections/Faqs";
+import { Articles } from "./payload/collections/Articles";
 import { Programs } from "./payload/collections/Programs";
 import { CompanyLogos } from "./payload/collections/CompanyLogos";
 import { PageCopy } from "./payload/collections/PageCopy";
@@ -111,6 +112,7 @@ export default buildConfig({
     PageCopy,
     Programs,
     ShortCourses,
+    Articles,
     Faqs,
     Testimonials,
 

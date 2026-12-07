@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { guideBySlug, publishedGuides } from "@/lib/guides";
+import Image from "next/image";
+import { getGuide, getPublishedGuides } from "@/lib/articles";
+import { promoFor } from "@/lib/article-promos";
 
-/** Only the guides that actually have content get a page. */
-export function generateStaticParams() {
-  return publishedGuides().map((g) => ({ slug: g.slug }));
-}
+// Articles are edited in the admin, so pages are built on request and
+// refreshed within a minute (instantly when saved in the admin).
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -14,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const guide = guideBySlug(slug);
+  const guide = await getGuide(slug);
   if (!guide) return {};
   return {
     title: `${guide.title} | Visgrow`,
@@ -29,12 +30,16 @@ export default async function GuidePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const guide = guideBySlug(slug);
+  const guide = await getGuide(slug);
   if (!guide?.body?.length) notFound();
 
-  const more = publishedGuides()
+  const more = (await getPublishedGuides())
     .filter((g) => g.slug !== guide.slug)
     .slice(0, 3);
+  const promo = promoFor(guide.promo, guide.audience, {
+    heading: guide.promoHeading,
+    text: guide.promoText,
+  });
 
   return (
     <>
@@ -61,6 +66,18 @@ export default async function GuidePage({
 
       <article className="bg-white py-16 lg:py-20">
         <div className="mx-auto max-w-[720px] px-6 lg:px-10">
+          {guide.image && (
+            <div className="relative mb-10 aspect-[16/9] w-full overflow-hidden rounded-[18px] bg-brand-lavender">
+              <Image
+                src={guide.image}
+                alt=""
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, 720px"
+                className="object-cover"
+              />
+            </div>
+          )}
           {guide.body.map((block, i) => {
             if ("h" in block) {
               return (
@@ -90,6 +107,26 @@ export default async function GuidePage({
                 </ul>
               );
             }
+            if ("img" in block) {
+              return (
+                <figure key={i} className="mb-8">
+                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[14px] bg-brand-lavender">
+                    <Image
+                      src={block.img.src}
+                      alt={block.img.alt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 720px"
+                      className="object-cover"
+                    />
+                  </div>
+                  {block.img.caption && (
+                    <figcaption className="mt-2 text-center text-[13px] text-brand-sub">
+                      {block.img.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              );
+            }
             return (
               <p key={i} className="mb-5 text-[16.5px] leading-[1.75] text-brand-sub">
                 {block.p}
@@ -98,31 +135,30 @@ export default async function GuidePage({
           })}
 
           {/* The guide is genuinely useful on its own. The offer sits at the
-              end, after the value, rather than gating it at the top. */}
-          <div className="mt-14 rounded-[20px] border-2 border-brand-purple bg-brand-lavender p-8">
-            <h2 className="mb-3 text-[22px] text-[var(--color-ink)]">
-              Rather have someone look at yours?
-            </h2>
-            <p className="mb-6 text-[15px] leading-[1.7] text-brand-sub">
-              Reading about it helps. Having someone read your actual resume and
-              tell you what&apos;s wrong with it is faster — and we&apos;ll tell
-              you honestly if you don&apos;t need us.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/students-graduates/career-strategy-gap-analysis"
-                className="rounded-xl bg-brand-gradient px-7 py-3.5 text-[14.5px] font-extrabold text-white transition-opacity hover:opacity-90"
-              >
-                Book a Gap Analysis
-              </Link>
-              <Link
-                href="/masterclass"
-                className="rounded-xl border-2 border-brand-purple px-7 py-3.5 text-[14.5px] font-extrabold text-brand-purple transition-colors hover:bg-brand-purple hover:text-white"
-              >
-                Watch the free masterclass
-              </Link>
+              end, after the value, rather than gating it at the top. What it
+              promotes is chosen per article in the admin. */}
+          {promo && (
+            <div className="mt-14 rounded-[20px] border-2 border-brand-purple bg-brand-lavender p-8">
+              <h2 className="mb-3 text-[22px] text-[var(--color-ink)]">{promo.heading}</h2>
+              <p className="mb-6 text-[15px] leading-[1.7] text-brand-sub">{promo.text}</p>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href={promo.primary.href}
+                  className="rounded-xl bg-brand-gradient px-7 py-3.5 text-[14.5px] font-extrabold text-white transition-opacity hover:opacity-90"
+                >
+                  {promo.primary.label}
+                </Link>
+                {promo.secondary && (
+                  <Link
+                    href={promo.secondary.href}
+                    className="rounded-xl border-2 border-brand-purple px-7 py-3.5 text-[14.5px] font-extrabold text-brand-purple transition-colors hover:bg-brand-purple hover:text-white"
+                  >
+                    {promo.secondary.label}
+                  </Link>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           {more.length > 0 && (
             <div className="mt-14 border-t border-[var(--color-line)] pt-10">

@@ -16,7 +16,7 @@ const modules = [
   { day: 11, title: "Networking That Works", body: "How to walk into a room (or a LinkedIn DM) and make a connection that turns into an opportunity." },
   { day: 12, title: "Market & Industry Research", body: "Find the companies actually hiring, and the decision-makers actually worth reaching out to." },
   { day: 13, title: "Accessing the Hidden Job Market", body: "The jobs that never get advertised — and exactly how to tap into them." },
-  { day: 14, title: "Final Review & Mock Interview", body: "Put it all together. Walk out ready, not hopeful." },
+  { day: 14, title: "Final Review & Interview Practice", body: "Put it all together. Walk out ready, not hopeful." },
 ];
 
 export default function AcceleratorTracker() {

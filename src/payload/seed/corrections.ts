@@ -1,6 +1,8 @@
 import type { Payload } from "payload";
 import { academyModules } from "../../content/academy-modules";
 import { skillsCopy, SKILLS_COURSE_PRICE } from "../../content/skills-courses";
+import { guides } from "../../lib/guides";
+import type { Article } from "../../payload-types";
 
 /**
  * One-time corrections to content already sitting in the database.
@@ -127,6 +129,53 @@ const CORRECTIONS: Correction[] = [
     why: "The same claim inverted as 20%.",
     find: "competing in the same visible 20% of the market",
     replace: "competing for the same advertised roles",
+  },
+  // --- December 2026 client feedback (Mustafa).
+  {
+    why: "The Accelerator is recorded and not tailored to individuals, so there is no live mock interview with feedback from Visgrow.",
+    find: "A mock interview on Day 14",
+    replace: "Interview practice on Day 14",
+  },
+  {
+    why: "Same: no personal feedback is promised on the recorded program.",
+    find: "You finish by proving it out loud, with honest feedback, so you walk into the real thing having already done it once.",
+    replace:
+      "You finish by practising it out loud against a set of real interview questions, with a guide to check your answers. You walk into the real thing having already done it once.",
+  },
+  {
+    why: "The daily check-in is an automatic email, not a coach.",
+    find: "Daily check-ins keep you honest",
+    replace: "A daily email keeps you moving",
+  },
+  {
+    why: "Matches the new heading above.",
+    find: "Structure plus accountability. It's much harder to quietly drop off when someone's expecting you tomorrow.",
+    replace: "Each morning an email tells you the next day is open. Structure plus a daily nudge makes it much harder to quietly drop off.",
+  },
+  {
+    why: "Accelerator is not live coaching.",
+    find: "Daily coaching check-ins",
+    replace: "Daily check-in emails",
+  },
+  {
+    why: "Day 14 is self-guided practice.",
+    find: "Mock interview on Day 14",
+    replace: "Interview practice on Day 14",
+  },
+  {
+    why: "Day 14 is self-guided practice.",
+    find: "Mock Interview & Launch — Day 14",
+    replace: "Interview Practice & Launch — Day 14",
+  },
+  {
+    why: "Matches the daily email.",
+    find: "Daily check-ins",
+    replace: "Daily check-in emails",
+  },
+  {
+    why: "Ongoing Career Coaching is the signature program; the Accelerator is not open yet.",
+    find: "— plus our signature 14-Day Accelerator.",
+    replace: "— plus the 14-Day Career Accelerator.",
   },
 ];
 
@@ -281,6 +330,11 @@ async function applyNovemberProgramUpdates(payload: Payload) {
       ],
     },
   };
+  // The Accelerator's bullet list (saved on the program itself).
+  fixes["14-day-accelerator"].items = [
+    ["Daily coaching check-ins", "Daily check-in emails"],
+    ["Mock interview on Day 14", "Interview practice on Day 14"],
+  ];
 
   for (const [slug, fix] of Object.entries(fixes)) {
     const found = await payload.find({
@@ -501,10 +555,10 @@ async function ensureCatalogueLink(payload: Payload) {
 
     const academy = items.find((i) => /academy/i.test(String(i?.label ?? "")));
     if (academy && Array.isArray(academy.children)) {
-      academy.children.splice(1, 0, { label: "Course Catalogue", href: "/catalogue" });
+      academy.children.splice(1, 0, { label: "Online Short Course Catalogue", href: "/catalogue" });
     }
     const aboutAt = items.findIndex((i) => /about/i.test(String(i?.label ?? "")));
-    const entry = { label: "Catalogue", href: "/catalogue" };
+    const entry = { label: "Short Courses", href: "/catalogue" };
     if (aboutAt >= 0) items.splice(aboutAt, 0, entry);
     else items.push(entry);
 
@@ -526,7 +580,7 @@ async function ensureCatalogueFooterLink(payload: Payload) {
 
     const academy = columns.find((c) => /academy/i.test(String(c?.title ?? "")));
     if (!academy || !Array.isArray(academy.links)) return;
-    academy.links.unshift({ label: "Course Catalogue", href: "/catalogue" });
+    academy.links.unshift({ label: "Online Short Course Catalogue", href: "/catalogue" });
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await payload.updateGlobal({ slug: "footer", data: { columns } as any });
@@ -555,6 +609,168 @@ async function ensureContactEmail(payload: Payload) {
   }
 }
 
+/**
+ * Renames the menu and footer entries Mustafa asked to change. Only touches
+ * the exact old labels, so anything he has already reworded stays as he left it.
+ */
+async function renameCatalogueLabels(payload: Payload) {
+  const swap = (label: unknown) =>
+    label === "Course Catalogue"
+      ? "Online Short Course Catalogue"
+      : label === "Catalogue"
+        ? "Short Courses"
+        : null;
+  try {
+    const nav = await payload.findGlobal({ slug: "navigation", depth: 0 });
+    let changed = false;
+    const items = nav?.items;
+    if (Array.isArray(items)) {
+      for (const item of items) {
+        const top = swap(item?.label);
+        if (top && item.href === "/catalogue") {
+          item.label = top;
+          changed = true;
+        }
+        if (Array.isArray(item?.children)) {
+          for (const child of item.children) {
+            const c = swap(child?.label);
+            if (c && child.href === "/catalogue") {
+              child.label = c;
+              changed = true;
+            }
+          }
+        }
+      }
+      if (changed) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        await payload.updateGlobal({ slug: "navigation", data: { items } as any });
+        payload.logger.info("[visgrow] Renamed the catalogue in the menu.");
+      }
+    }
+
+    const footer = await payload.findGlobal({ slug: "footer", depth: 0 });
+    let footChanged = false;
+    if (Array.isArray(footer?.columns)) {
+      for (const col of footer.columns) {
+        for (const link of col?.links ?? []) {
+          const l = swap(link?.label);
+          if (l && link.href === "/catalogue") {
+            link.label = l;
+            footChanged = true;
+          }
+        }
+      }
+      if (footChanged) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        await payload.updateGlobal({ slug: "footer", data: { columns: footer.columns } as any });
+        payload.logger.info("[visgrow] Renamed the catalogue in the footer.");
+      }
+    }
+  } catch (err) {
+    payload.logger.error({ err }, "[visgrow] Could not rename the catalogue links");
+  }
+}
+
+/**
+ * Puts the Short Courses page in "Website pages" so Mustafa can edit its words.
+ * The row starts empty on purpose: blank fields show the wording in the code,
+ * so nothing on the live page changes until he types something.
+ */
+async function ensureCataloguePageCopy(payload: Payload) {
+  try {
+    const found = await payload.find({
+      collection: "page-copy",
+      where: { path: { equals: "/catalogue" } },
+      limit: 1,
+      depth: 0,
+    });
+    if (found.totalDocs > 0) return;
+    await payload.create({
+      collection: "page-copy",
+      data: { title: "Short Courses (catalogue)", path: "/catalogue" },
+    });
+    payload.logger.info("[visgrow] Added the Short Courses page to Website pages.");
+  } catch (err) {
+    payload.logger.error({ err }, "[visgrow] Could not add the Short Courses page copy");
+  }
+}
+
+/**
+ * Makes Ongoing Career Coaching the highlighted "signature" program on the
+ * pricing table and comparison, in place of the Accelerator (which is not open
+ * yet). Only swaps while the saved flags are still exactly how we seeded them,
+ * so a choice Mustafa makes in the admin afterwards is never overridden.
+ */
+async function makeCoachingSignature(payload: Payload) {
+  try {
+    const get = async (slug: string) =>
+      (
+        await payload.find({
+          collection: "programs",
+          where: { slug: { equals: slug } },
+          limit: 1,
+          depth: 0,
+        })
+      ).docs[0];
+    const accel = await get("14-day-accelerator");
+    const coaching = await get("career-coaching");
+    if (!accel || !coaching) return;
+    if (accel.featured && !coaching.featured) {
+      await payload.update({ collection: "programs", id: coaching.id, data: { featured: true } });
+      await payload.update({ collection: "programs", id: accel.id, data: { featured: false } });
+      payload.logger.info("[visgrow] Ongoing Career Coaching is now the signature program.");
+    }
+  } catch (err) {
+    payload.logger.error({ err }, "[visgrow] Could not set the signature program");
+  }
+}
+
+/**
+ * Moves the nineteen existing articles into the admin, once, so Mustafa can
+ * edit them and add new ones. Only runs while the Articles list is empty, so it
+ * can never overwrite or re-create anything he has changed or deleted.
+ */
+async function ensureArticles(payload: Payload) {
+  try {
+    const existing = await payload.count({ collection: "articles" });
+    if (existing.totalDocs > 0) return;
+
+    let made = 0;
+    for (const g of guides) {
+      const body: NonNullable<Article["body"]> = [];
+      for (const b of g.body ?? []) {
+        if ("h" in b) body.push({ blockType: "heading", text: b.h });
+        else if ("p" in b) body.push({ blockType: "paragraph", text: b.p });
+        else if ("ul" in b) body.push({ blockType: "list", items: b.ul.map((text) => ({ text })) });
+      }
+      await payload.create({
+        collection: "articles",
+        data: {
+          title: g.title,
+          slug: g.slug,
+          blurb: g.blurb,
+          standfirst: g.standfirst,
+          audience: g.audience,
+          topic: g.topic,
+          readTime: g.readTime,
+          publishedOn: new Date(`${g.published}T00:00:00.000Z`).toISOString(),
+          // An article with no text yet stays hidden until it is written.
+          published: body.length > 0,
+          promo: "auto",
+          body,
+        },
+      });
+      made += 1;
+    }
+    payload.logger.info(`[visgrow] Moved ${made} articles into the admin.`);
+  } catch (err) {
+    // The table only exists after the schema has been applied once.
+    payload.logger.warn(
+      `[visgrow] Articles setup skipped: ${err instanceof Error ? err.message.split("\n")[0] : "unknown error"}`,
+    );
+  }
+}
+
 export async function runCorrections(payload: Payload) {
   let total = 0;
 
@@ -564,6 +780,10 @@ export async function runCorrections(payload: Payload) {
     await ensureScorecardLink(payload);
     await ensureCatalogueLink(payload);
     await ensureCatalogueFooterLink(payload);
+    await renameCatalogueLabels(payload);
+    await ensureCataloguePageCopy(payload);
+    await ensureArticles(payload);
+    await makeCoachingSignature(payload);
     await ensureContactEmail(payload);
 
     // Home page copy

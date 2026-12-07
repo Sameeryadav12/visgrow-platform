@@ -44,9 +44,9 @@ export const seedPrograms = [
       "Price is indicative and confirmed before you start. The 14 days begin on your chosen start date.",
     includes: [
       "14 structured modules, one a day",
-      "Daily coaching check-ins",
+      "Daily check-in emails",
       "Resume + LinkedIn + cover letter rebuild",
-      "Mock interview on Day 14",
+      "Interview practice on Day 14",
     ],
     outcomes: [
       "You stop rewriting your resume in the dark",
@@ -56,7 +56,7 @@ export const seedPrograms = [
     audience: "student",
     pageUrl: "/students-graduates/14-day-accelerator",
     ctaLabel: "See the 14 days →",
-    featured: true,
+    featured: false,
     order: 2,
   },
   {
@@ -82,7 +82,7 @@ export const seedPrograms = [
     audience: "student",
     pageUrl: "/students-graduates/career-coaching",
     ctaLabel: "See what's included →",
-    featured: false,
+    featured: true,
     order: 3,
   },
   {
