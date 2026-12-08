@@ -89,7 +89,11 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    students: {
+      payments: 'payments';
+    };
+  };
   collectionsSelect: {
     enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
     students: StudentsSelect<false> | StudentsSelect<true>;
@@ -354,6 +358,14 @@ export interface Student {
    * Never shown to the student.
    */
   notes?: string | null;
+  /**
+   * Every payment from this customer, with the date. Click one to see the full record.
+   */
+  payments?: {
+    docs?: (number | Payment)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   /**
    * Which modules and course lessons they've ticked off. Updated automatically.
    */
@@ -1061,10 +1073,12 @@ export interface Article {
             blockType: 'paragraph';
           }
         | {
-            items: {
-              text: string;
-              id?: string | null;
-            }[];
+            items?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'list';
@@ -1140,6 +1154,61 @@ export interface Article {
   createdAt: string;
 }
 /**
+ * Photos, logos and images used anywhere on the site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Describe the image for screen readers and search engines. E.g. 'Mustafa Kadir speaking at a workshop'.
+   */
+  alt: string;
+  /**
+   * Optional photographer or source credit.
+   */
+  credit?: string | null;
+  prefix?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    hero?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
  * Answer the awkward questions honestly. Vague answers cost more sales than blunt ones.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1200,61 +1269,6 @@ export interface Testimonial {
   order?: number | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * Photos, logos and images used anywhere on the site.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  /**
-   * Describe the image for screen readers and search engines. E.g. 'Mustafa Kadir speaking at a workshop'.
-   */
-  alt: string;
-  /**
-   * Optional photographer or source credit.
-   */
-  credit?: string | null;
-  prefix?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-  sizes?: {
-    thumbnail?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    card?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    hero?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
 }
 /**
  * Organisations shown in the scrolling logo strip. Only include ones you can evidence — a wrong claim here is a legal problem, not a design one.

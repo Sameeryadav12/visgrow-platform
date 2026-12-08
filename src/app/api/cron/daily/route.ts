@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { sendDailyDigest, sendStudentNudge, sendAcceleratorDaily } from "@/lib/email";
+import { getReadyDayCount } from "@/lib/cms";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -109,19 +110,46 @@ export async function GET(request: Request) {
 
     const stalled: { name: string; email: string; days: number }[] = [];
 
-    for (const s of active.docs) {
-      // Never email before their program has actually started.
-      if (!s.startDate || new Date(s.startDate) > new Date()) continue;
+    const readyDays = await getReadyDayCount();
 
-      // ---- Accelerator: today's "Day N is open" email, once per day.
+    for (const s of active.docs) {
       const onAccelerator = (s.programs ?? []).some(
         (p) => typeof p === "object" && p?.slug === "14-day-accelerator",
       );
+
+      // ---- Paid before the lessons existed: start their 14 days the moment
+      // the first lesson is ready, so nobody loses days waiting for content,
+      // and tell them. (The start date is left empty at purchase until then.)
+      if (onAccelerator && !s.startDate && readyDays > 0) {
+        try {
+          const now = new Date().toISOString();
+          await payload.update({
+            collection: "students",
+            id: s.id,
+            data: {
+              startDate: now,
+              learningProgress: { ...((s.learningProgress ?? {}) as Record<string, unknown>), dailyEmailed: 1 },
+            },
+          });
+          await sendAcceleratorDaily({ name: s.name, email: s.email, day: 1, title: dayTitle.get(1) });
+          report.dailySent += 1;
+        } catch (err) {
+          report.errors.push(`start ${s.email}: ${String(err).slice(0, 80)}`);
+        }
+        continue;
+      }
+
+      // Never email before their program has actually started.
+      if (!s.startDate || new Date(s.startDate) > new Date()) continue;
+
+      // ---- Accelerator: today's "Day N is open" email, once per day, and only
+      // when that day's lesson really is published. An email that links to a
+      // page that isn't there is worse than no email.
       if (onAccelerator) {
         const day = daysBetween(s.startDate) + 1; // the start day is day 1
         const lp = (s.learningProgress ?? {}) as Record<string, unknown>;
         const lastEmailed = Number(lp.dailyEmailed ?? 0);
-        if (day >= 2 && day <= 14 && day > lastEmailed) {
+        if (day >= 2 && day <= 14 && day > lastEmailed && dayTitle.has(day)) {
           try {
             await sendAcceleratorDaily({
               name: s.name,

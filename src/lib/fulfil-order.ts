@@ -4,6 +4,7 @@ import type Stripe from "stripe";
 import { stripe, formatAud } from "@/lib/stripe";
 import { getSiteUrl } from "@/lib/site-url";
 import { sendOrderConfirmation, sendAdminPurchaseAlert } from "@/lib/email";
+import { getReadyDayCount } from "@/lib/cms";
 import { newLoginToken, loginTokenExpiry } from "@/lib/lms-auth";
 import type { Student } from "@/payload-types";
 
@@ -133,6 +134,10 @@ export async function fulfilCheckoutSession(
     const enquiry = enquiries.docs[0];
     let studentId: number | undefined = asId(students.docs[0]?.id);
     const isAccelerator = slug === "14-day-accelerator" || /accelerator/i.test(programTitle);
+    // The 14 days only start once there is a lesson to open. If someone pays
+    // before that (the "Take payments now" option), the daily job starts their
+    // clock the moment the first lesson is published, so they never lose days.
+    const lessonsReady = isAccelerator ? (await getReadyDayCount()) > 0 : false;
 
     if (email) {
       const existing = students.docs[0];
@@ -144,7 +149,7 @@ export async function fulfilCheckoutSession(
             name,
             email,
             // Only the Accelerator runs on a daily schedule.
-            startDate: isAccelerator ? new Date().toISOString() : null,
+            startDate: isAccelerator && lessonsReady ? new Date().toISOString() : null,
             status: "active",
             programs: program?.id ? [asId(program.id)!] : [],
             courses: boughtCourseIds,
@@ -167,7 +172,7 @@ export async function fulfilCheckoutSession(
         const mergedCourses = [...new Set([...ownedCourses, ...boughtCourseIds])];
         if (mergedCourses.length !== ownedCourses.length) patch.courses = mergedCourses;
 
-        if (isAccelerator && !existing.startDate) patch.startDate = new Date().toISOString();
+        if (isAccelerator && lessonsReady && !existing.startDate) patch.startDate = new Date().toISOString();
         if (existing.status === "revoked") patch.status = "active";
 
         if (Object.keys(patch).length) {
