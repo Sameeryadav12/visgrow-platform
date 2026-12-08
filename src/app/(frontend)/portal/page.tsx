@@ -4,7 +4,7 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 import { requireStudent, unlockedThrough } from "@/lib/lms-auth";
 import { getPortalData, formatWhen } from "@/lib/portal";
-import { getStudentCourses, getPublishedCourses } from "@/lib/short-courses";
+import { getStudentCourses, getPublishedCourses, courseIsReady } from "@/lib/short-courses";
 import { doneIn, academyKey } from "@/lib/progress";
 import ProgressBar from "@/components/ProgressBar";
 
@@ -29,8 +29,9 @@ export default async function PortalPage() {
   const data = await getPortalData(student);
   const myCourses = await getStudentCourses(student).catch(() => []);
   const owned = new Set(myCourses.map((c) => c.id));
+  // Only offer courses someone could actually start today.
   const moreCourses = (await getPublishedCourses().catch(() => [])).filter(
-    (c) => !owned.has(c.id),
+    (c) => !owned.has(c.id) && courseIsReady(c),
   );
 
   const firstName = student.name.split(" ")[0];
@@ -250,7 +251,7 @@ export default async function PortalPage() {
         )}
 
         {moreCourses.length > 0 && (
-          <Card title="More short courses" href="/academy#short-courses" cta="See what's available">
+          <Card title="More short courses" href="/catalogue#skills" cta="See what's available">
             <p className="text-[14.5px] leading-relaxed text-brand-sub">
               {moreCourses.length === 1
                 ? `${moreCourses[0].title} is available.`
@@ -258,6 +259,12 @@ export default async function PortalPage() {
             </p>
           </Card>
         )}
+
+        <Card title="Orders & invoices" href="/portal/orders" cta="See my orders">
+          <p className="text-[14.5px] leading-relaxed text-brand-sub">
+            What you&apos;ve paid for, with a tax invoice for each.
+          </p>
+        </Card>
 
         <Card
           title="Your sessions"

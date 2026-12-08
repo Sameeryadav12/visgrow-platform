@@ -1,7 +1,10 @@
 import { ACCELERATOR_COMING_SOON } from "@/lib/site-config";
 import type { Metadata } from "next";
 import { requireStudent } from "@/lib/lms-auth";
+import Link from "next/link";
 import { getPortalData, formatDay } from "@/lib/portal";
+import { getStudentCourses } from "@/lib/short-courses";
+import ProfileForm from "@/components/ProfileForm";
 
 export const metadata: Metadata = {
   title: "Your account | Visgrow",
@@ -21,6 +24,7 @@ const STATUS: Record<string, string> = {
 export default async function PortalAccountPage() {
   const student = await requireStudent();
   const { programs } = await getPortalData(student);
+  const courses = await getStudentCourses(student).catch(() => []);
 
   return (
     <div className="mx-auto max-w-[1000px] px-6 py-10 lg:px-10 lg:py-14">
@@ -35,20 +39,16 @@ export default async function PortalAccountPage() {
         <h2 className="mb-5 text-[17px] font-extrabold text-[var(--color-ink)]">
           Your details
         </h2>
-        <dl className="grid gap-4 sm:grid-cols-2">
-          <Detail label="Name" value={student.name} />
-          <Detail label="Email" value={student.email} />
-          {student.phone && <Detail label="Phone" value={student.phone} />}
+        <dl className="mb-6 grid gap-4 sm:grid-cols-2">
+          <Detail label="Email (your sign-in)" value={student.email} />
           <Detail label="Access" value={STATUS[student.status] ?? student.status} />
           {student.startDate && !ACCELERATOR_COMING_SOON && (
-            <Detail
-              label="Accelerator started"
-              value={formatDay(student.startDate)}
-            />
+            <Detail label="Accelerator started" value={formatDay(student.startDate)} />
           )}
         </dl>
+        <ProfileForm name={student.name} phone={student.phone ?? ""} />
         <p className="mt-6 text-[13.5px] leading-relaxed text-brand-sub">
-          Something wrong? Email{" "}
+          To change your email address, email{" "}
           <a
             href="mailto:admin@visgrow.com.au"
             className="font-semibold text-brand-purple underline underline-offset-2"
@@ -63,7 +63,7 @@ export default async function PortalAccountPage() {
         <h2 className="mb-5 text-[17px] font-extrabold text-[var(--color-ink)]">
           What you&apos;ve bought
         </h2>
-        {programs.length === 0 ? (
+        {programs.length === 0 && courses.length === 0 ? (
           <p className="text-[14.5px] leading-relaxed text-brand-sub">
             Nothing recorded against your account yet. If you&apos;ve paid for
             something and it isn&apos;t showing, tell us and we&apos;ll sort it
@@ -71,6 +71,12 @@ export default async function PortalAccountPage() {
           </p>
         ) : (
           <ul className="grid gap-3">
+            {courses.map((c) => (
+              <li key={`c-${c.id}`} className="rounded-[12px] bg-brand-lavender px-5 py-4">
+                <p className="text-[15.5px] font-extrabold text-[var(--color-ink)]">{c.title}</p>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-brand-sub">Short course</p>
+              </li>
+            ))}
             {programs.map((p) => (
               <li
                 key={p.id}
@@ -88,6 +94,11 @@ export default async function PortalAccountPage() {
             ))}
           </ul>
         )}
+        <p className="mt-5 text-[14px]">
+          <Link href="/portal/orders" className="font-extrabold text-brand-purple underline underline-offset-4">
+            See payments and download invoices →
+          </Link>
+        </p>
       </section>
 
       <section className="rounded-[16px] border border-[var(--color-line)] bg-white p-7">
@@ -97,7 +108,11 @@ export default async function PortalAccountPage() {
         <p className="text-[14.5px] leading-relaxed text-brand-sub">
           Your files and session notes are visible only to you and to Visgrow.
           You can ask us to delete your account and everything in it at any
-          time — see the{" "}
+          time: email{" "}
+          <a href="mailto:admin@visgrow.com.au?subject=Please%20delete%20my%20Visgrow%20account" className="font-semibold text-brand-purple underline underline-offset-2">
+            admin@visgrow.com.au
+          </a>
+          . See the{" "}
           <a
             href="/privacy-policy"
             className="font-semibold text-brand-purple underline underline-offset-2"

@@ -240,6 +240,20 @@ export const Students: CollectionConfig = {
       },
     },
 
+    // Everything this customer has paid for, newest first. Read-only and
+    // needs no database change: it is a live view of the Payments list.
+    {
+      name: "payments",
+      type: "join",
+      collection: "payments",
+      on: "student",
+      label: "What they've bought",
+      admin: {
+        defaultColumns: ["programName", "amountFormatted", "status", "paidAt"],
+        description: "Every payment from this customer, with the date. Click one to see the full record.",
+      },
+    },
+
     // --- sign-in plumbing. Hidden: nothing here is meant to be edited.
     {
       name: "pausedAt",

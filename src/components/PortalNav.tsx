@@ -40,6 +40,7 @@ export default function PortalNav({
     ...(courses
       ? [{ href: "/my-courses", label: "Short courses", match: ["/my-courses"] }]
       : []),
+    { href: "/portal/orders", label: "Orders & invoices", match: ["/portal/orders"] },
     { href: "/portal/files", label: "My files", match: ["/portal/files"] },
     { href: "/portal/sessions", label: "My sessions", match: ["/portal/sessions"] },
     { href: "/portal/account", label: "Account", match: ["/portal/account"] },
