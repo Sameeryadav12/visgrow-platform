@@ -44,7 +44,7 @@ const BENEFITS_DEFAULT = [
   { icon: "🎯", title: "One skill at a time", body: "Pick the exact thing holding you back. No long program to sit through." },
   { icon: "🛠️", title: "A real task in every course", body: "You practise it, not just watch it. That is what makes it stick on interview day." },
   { icon: "🏅", title: "A certificate you can show", body: "Pass the quiz and download a certificate for your resume and LinkedIn." },
-  { icon: "⚡", title: "Start the moment you pay", body: "Self-paced, on any device. Your tax invoice is emailed straight away." },
+  { icon: "⚡", title: "Self-paced, on any device", body: "Learn when it suits you. Your tax invoice is emailed straight after you pay." },
 ];
 
 // Which short URL the get-started page uses for each program.
