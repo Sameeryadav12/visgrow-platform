@@ -235,7 +235,7 @@ export interface Program {
   id: number;
   title: string;
   /**
-   * URL-safe id, e.g. career-strategy-gap-analysis
+   * Fills itself in from the name for a new program. Don't change it later.
    */
   slug: string;
   /**
@@ -298,7 +298,7 @@ export interface Program {
    */
   sellNow?: boolean | null;
   /**
-   * Tick to list this program on the Short Courses page with a pay button (or a "Talk to us" button if it has no price).
+   * Tick to list a NEW program on the Short Courses page. It gets a pay button if it has a price, or a 'Talk to us' button if it doesn't.
    */
   showOnCatalogue?: boolean | null;
   /**
@@ -313,7 +313,7 @@ export interface Program {
   createdAt: string;
 }
 /**
- * Everyone who has bought something. Add someone here once they've paid and they can sign in to their portal straight away.
+ * Everyone who has bought something. Card payments add people automatically. Add someone by hand only for bank transfers or cash.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "students".
@@ -363,14 +363,6 @@ export interface Student {
    */
   notes?: string | null;
   /**
-   * Every payment from this customer, with the date. Click one to see the full record.
-   */
-  payments?: {
-    docs?: (number | Payment)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  /**
    * Which modules and course lessons they've ticked off. Updated automatically.
    */
   learningProgress?:
@@ -386,6 +378,14 @@ export interface Student {
    * If someone hasn't appeared for a few days, that's your cue to check in.
    */
   lastSeen?: string | null;
+  /**
+   * Every payment from this customer, with the date. Click one to see the full record.
+   */
+  payments?: {
+    docs?: (number | Payment)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   pausedAt?: string | null;
   /**
    * Automatic check-in emails go out at most once a week, and only if they've gone quiet.
@@ -555,7 +555,7 @@ export interface CourseFile {
   focalY?: number | null;
 }
 /**
- * Every payment taken through the website. Written automatically by Stripe — these can't be edited, so they stay trustworthy.
+ * Every payment taken through the website. Written automatically by Stripe — these can't be edited, so they stay trustworthy. To refund someone, open the payment in your Stripe dashboard (search the Stripe checkout ID shown here). The status here updates itself afterwards.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payments".
@@ -1517,6 +1517,7 @@ export interface StudentsSelect<T extends boolean = true> {
   notes?: T;
   learningProgress?: T;
   lastSeen?: T;
+  payments?: T;
   pausedAt?: T;
   lastNudgedAt?: T;
   loginToken?: T;
@@ -2466,6 +2467,10 @@ export interface SiteSetting {
   email?: string | null;
   address?: string | null;
   /**
+   * Optional. Paste your Calendly (or similar) link and customers get a 'Book a session' button in their portal. Leave blank to show the phone number instead.
+   */
+  bookingUrl?: string | null;
+  /**
    * Shown at the top of the Terms and Privacy pages, e.g. 'March 2026'. Update it whenever those pages change.
    */
   legalLastUpdated?: string | null;
@@ -2490,10 +2495,6 @@ export interface SiteSetting {
    * E.g. '48 minutes'. Leave blank until you know — we won't state a length we haven't checked.
    */
   masterclassDuration?: string | null;
-  /**
-   * Optional. Paste your Calendly (or similar) link and customers get a 'Book a session' button in their portal. Leave blank to show the phone number instead.
-   */
-  bookingUrl?: string | null;
   masterclassChapters?:
     | {
         title: string;
@@ -2769,6 +2770,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   phone?: T;
   email?: T;
   address?: T;
+  bookingUrl?: T;
   legalLastUpdated?: T;
   abn?: T;
   businessName?: T;
@@ -2776,7 +2778,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   lessonNoVideoBody?: T;
   masterclassYoutubeId?: T;
   masterclassDuration?: T;
-  bookingUrl?: T;
   masterclassChapters?:
     | T
     | {

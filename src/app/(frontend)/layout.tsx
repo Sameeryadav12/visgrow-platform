@@ -35,6 +35,7 @@ const IS_LIVE = process.env.NEXT_PUBLIC_SITE_ENV === "production";
 
 export const metadata: Metadata = {
   ...(IS_LIVE ? {} : { robots: { index: false, follow: false } }),
+  twitter: { card: "summary_large_image" },
   title: "Visgrow | Career Coaching, Internships & Workforce Development",
   description:
     "Visgrow helps students and graduates become job-ready, and helps employers build capable, confident teams. Career coaching, hosted internships and workshops in Adelaide.",
