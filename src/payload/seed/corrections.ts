@@ -86,6 +86,31 @@ const CORRECTIONS: Correction[] = [
     replace: "roles are filled before they're advertised",
   },
   {
+    why: "The rule above left 'a large share roles are filled' (missing 'of') on the home page.",
+    find: "a large share roles are filled before they're advertised",
+    replace: "a large share of roles are filled before they're advertised",
+  },
+  {
+    why: "FAQ told people to start with the Accelerator, which contradicts the rest of the site (start with the Gap Analysis).",
+    find: "Most people start with the Accelerator.",
+    replace: "Not sure where to start? Begin with the Career Strategy & Gap Analysis.",
+  },
+  {
+    why: "The Accelerator is self-paced with daily emails; there is no live coaching in it.",
+    find: "structured, coached sprint",
+    replace: "structured sprint",
+  },
+  {
+    why: "Same, in the shorter blurb.",
+    find: "A structured, coached sprint",
+    replace: "A structured sprint",
+  },
+  {
+    why: "Unsourced claim on the About page.",
+    find: "that most roles are never advertised",
+    replace: "that many roles are filled through people before they're advertised",
+  },
+  {
     why: "Unsourced statistic presented as fact.",
     find: "average first resume scan",
     replace: "is all your resume gets on the first pass",

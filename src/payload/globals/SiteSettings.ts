@@ -37,6 +37,15 @@ export const SiteSettings: GlobalConfig = {
               defaultValue: "45 Pirie Street, Adelaide SA",
             },
             {
+              name: "bookingUrl",
+              type: "text",
+              label: "Session booking link",
+              admin: {
+                description:
+                  "Optional. Paste your Calendly (or similar) link and customers get a 'Book a session' button in their portal. Leave blank to show the phone number instead.",
+              },
+            },
+            {
               name: "legalLastUpdated",
               type: "text",
               label: "Legal pages last updated",

@@ -13,6 +13,20 @@ export const Programs: CollectionConfig = {
   },
   access: { read: () => true },
   hooks: {
+    // A new program only needs a name; its web ID fills itself in.
+    beforeValidate: [
+      ({ data }) => {
+        if (data && !data.slug && typeof data.title === "string") {
+          data.slug = data.title
+            .toLowerCase()
+            .replace(/&/g, " and ")
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "")
+            .slice(0, 80);
+        }
+        return data;
+      },
+    ],
     // Prices, badges and the Accelerator switch show on many pages. Refresh
     // them all the moment Mustafa saves, instead of waiting for a cache.
     afterChange: [
@@ -39,7 +53,7 @@ export const Programs: CollectionConfig = {
           unique: true,
           admin: {
             width: "40%",
-            description: "URL-safe id, e.g. career-strategy-gap-analysis",
+            description: "Fills itself in from the name for a new program. Don't change it later.",
           },
         },
       ],
@@ -172,6 +186,17 @@ export const Programs: CollectionConfig = {
         condition: (data) => data?.slug === "14-day-accelerator",
         description:
           "Normally the Accelerator opens for payment by itself once all 14 days have videos. Tick this to take payments before then. Buyers get access straight away and each day unlocks as you add it.",
+      },
+    },
+    {
+      name: "showOnCatalogue",
+      type: "checkbox",
+      label: "Show on the Short Courses page",
+      defaultValue: false,
+      admin: {
+        position: "sidebar",
+        description:
+          "Tick to list a NEW program on the Short Courses page. It gets a pay button if it has a price, or a 'Talk to us' button if it doesn't.",
       },
     },
     {

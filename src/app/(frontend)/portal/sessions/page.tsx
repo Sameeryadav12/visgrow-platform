@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireStudent } from "@/lib/lms-auth";
 import { getPortalData, formatWhen } from "@/lib/portal";
+import { getSiteSettings } from "@/lib/cms";
 import type { CoachingSession } from "@/payload-types";
 
 export const metadata: Metadata = {
@@ -14,6 +15,8 @@ export const revalidate = 0;
 export default async function PortalSessionsPage() {
   const student = await requireStudent();
   const { upcoming, past } = await getPortalData(student);
+  const settings = await getSiteSettings();
+  const bookingUrl = settings?.bookingUrl?.trim() ?? "";
 
   return (
     <div className="mx-auto max-w-[1000px] px-6 py-10 lg:px-10 lg:py-14">
@@ -33,12 +36,23 @@ export default async function PortalSessionsPage() {
             The people who get the most out of this are the ones who book the
             first session early, while they still have time to act on it.
           </p>
-          <a
-            href="tel:1300891365"
-            className="inline-block rounded-full bg-brand-gradient px-6 py-3 text-[13.5px] font-extrabold text-white"
-          >
-            Call 1300 891 365 to book
-          </a>
+          {bookingUrl && /^https?:\/\//i.test(bookingUrl) ? (
+            <a
+              href={bookingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block rounded-full bg-brand-gradient px-6 py-3 text-[13.5px] font-extrabold text-white"
+            >
+              Book a session →
+            </a>
+          ) : (
+            <a
+              href="tel:1300891365"
+              className="inline-block rounded-full bg-brand-gradient px-6 py-3 text-[13.5px] font-extrabold text-white"
+            >
+              Call 1300 891 365 to book
+            </a>
+          )}
         </div>
       ) : (
         <>

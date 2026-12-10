@@ -298,6 +298,10 @@ export interface Program {
    */
   sellNow?: boolean | null;
   /**
+   * Tick to list this program on the Short Courses page with a pay button (or a "Talk to us" button if it has no price).
+   */
+  showOnCatalogue?: boolean | null;
+  /**
    * Shown on the badge, e.g. "Most popular" or "Signature Program". Leave empty for "Signature Program".
    */
   badgeLabel?: string | null;
@@ -1831,6 +1835,7 @@ export interface ProgramsSelect<T extends boolean = true> {
   ctaLabel?: T;
   featured?: T;
   sellNow?: T;
+  showOnCatalogue?: T;
   badgeLabel?: T;
   order?: T;
   updatedAt?: T;
@@ -2485,6 +2490,10 @@ export interface SiteSetting {
    * E.g. '48 minutes'. Leave blank until you know — we won't state a length we haven't checked.
    */
   masterclassDuration?: string | null;
+  /**
+   * Optional. Paste your Calendly (or similar) link and customers get a 'Book a session' button in their portal. Leave blank to show the phone number instead.
+   */
+  bookingUrl?: string | null;
   masterclassChapters?:
     | {
         title: string;
@@ -2767,6 +2776,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   lessonNoVideoBody?: T;
   masterclassYoutubeId?: T;
   masterclassDuration?: T;
+  bookingUrl?: T;
   masterclassChapters?:
     | T
     | {
