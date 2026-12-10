@@ -127,7 +127,7 @@ export default async function AboutPage() {
                 <p>
                   So graduates leave with the qualification they were told to
                   get, and discover that nobody ever taught them how hiring
-                  actually works: that most roles are never advertised, that
+                  actually works: that many roles are filled through people before they&apos;re advertised, that
                   screening software reads your resume before a human does,
                   that the interview is a skill and not a personality test.
                 </p>

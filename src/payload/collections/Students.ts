@@ -24,7 +24,7 @@ export const Students: CollectionConfig = {
     useAsTitle: "name",
     defaultColumns: ["name", "email", "programs", "status", "lastSeen"],
     description:
-      "Everyone who has bought something. Add someone here once they've paid and they can sign in to their portal straight away.",
+      "Everyone who has bought something. Card payments add people automatically. Add someone by hand only for bank transfers or cash.",
     listSearchableFields: ["name", "email"],
   },
   defaultSort: "-createdAt",
@@ -146,7 +146,6 @@ export const Students: CollectionConfig = {
           name: "startDate",
           type: "date",
           label: "Accelerator start date",
-          defaultValue: () => new Date().toISOString(),
           admin: {
             width: "50%",
             date: { pickerAppearance: "dayOnly", displayFormat: "d MMM yyyy" },

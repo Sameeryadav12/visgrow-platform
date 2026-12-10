@@ -225,7 +225,7 @@ export async function POST(request: Request) {
         termsAccepted: "yes",
       },
       success_url: `${SITE}/payment/thank-you?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${SITE}${program.pageUrl ?? "/"}?payment=cancelled`,
+      cancel_url: `${SITE}${program.pageUrl || "/catalogue"}?payment=cancelled`,
 
       // Australian tax invoices, sent by Stripe automatically.
       invoice_creation: { enabled: true },

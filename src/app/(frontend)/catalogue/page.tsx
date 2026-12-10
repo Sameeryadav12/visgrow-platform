@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import CourseCatalogue, { type CatalogueCourse } from "@/components/CourseCatalogue";
+import BuyButton from "@/components/BuyButton";
+import CourseCatalogue,{ type CatalogueCourse } from "@/components/CourseCatalogue";
 import { courseCents, courseIsReady, getPublishedCourses } from "@/lib/short-courses";
 import { BUNDLE_BUY, BUNDLE_FREE } from "@/lib/bundle";
 import { getPrograms, isAcceleratorOpen } from "@/lib/cms";
@@ -80,7 +81,14 @@ export default async function CataloguePage({
     lessons: c.lessons?.length ?? 0,
   }));
 
-  const careerPrograms = (programs ?? []).filter((p) => p?.slug && GET_STARTED_KEY[p.slug]);
+  // Until at least one course is open for sale, don't promise "pay online, start now".
+  const anyOpen = items.some((i) => i.free || i.ready);
+
+  // The four built-in programs, plus any new program added in the admin with
+  // "Show on the Short Courses page" ticked.
+  const careerPrograms = (programs ?? []).filter(
+    (p) => p?.slug && (GET_STARTED_KEY[p.slug] || p.showOnCatalogue),
+  );
 
   return (
     <>
@@ -107,12 +115,16 @@ export default async function CataloguePage({
             <a href="#skills" className="rounded-full bg-white px-6 py-3 text-[14px] font-extrabold text-brand-purple">
               {t(copy?.hero?.primaryCtaLabel, "Browse the courses")}
             </a>
-            <a href="#skills" className="rounded-full border-2 border-white/70 px-6 py-3 text-[14px] font-extrabold text-white hover:bg-white/15">
-              {t(copy?.hero?.secondaryCtaLabel, `Buy ${BUNDLE_BUY}, get ${BUNDLE_FREE} free`)}
+            <a href={anyOpen ? "#skills" : "#programs"} className="rounded-full border-2 border-white/70 px-6 py-3 text-[14px] font-extrabold text-white hover:bg-white/15">
+              {anyOpen
+                ? t(copy?.hero?.secondaryCtaLabel, `Buy ${BUNDLE_BUY}, get ${BUNDLE_FREE} free`)
+                : "Start with a program"}
             </a>
           </div>
           <p className="mt-4 text-[13px] text-white/80">
-            {t(copy?.hero?.reassurance, "Pay online. Start straight away. Tax invoice emailed.")}
+            {anyOpen
+              ? t(copy?.hero?.reassurance, "Pay online. Start straight away. Tax invoice emailed.")
+              : "Courses are launching soon. Our programs are open now."}
           </p>
         </div>
       </section>
@@ -174,9 +186,15 @@ export default async function CataloguePage({
           <p className="mb-3 max-w-[640px] text-[16px] leading-[1.7] text-brand-sub">
             Self-paced, with a task and quiz in each, and a certificate when you finish.
           </p>
-          <p className="mb-10 inline-block rounded-full bg-white px-5 py-2 text-[13px] font-extrabold text-brand-purple">
-            Buy {BUNDLE_BUY}, get {BUNDLE_FREE} free. Added automatically at checkout.
-          </p>
+          {anyOpen ? (
+            <p className="mb-10 inline-block rounded-full bg-white px-5 py-2 text-[13px] font-extrabold text-brand-purple">
+              Buy {BUNDLE_BUY}, get {BUNDLE_FREE} free. Added automatically at checkout.
+            </p>
+          ) : (
+            <p className="mb-10 inline-block rounded-full bg-white px-5 py-2 text-[13px] font-extrabold text-[#a15c00]">
+              Launching soon. These courses open for enrolment shortly.
+            </p>
+          )}
 
           {payment === "cancelled" && (
             <p className="mb-8 rounded-[12px] bg-white p-4 text-center text-[14px] font-semibold text-brand-sub">
@@ -246,19 +264,32 @@ export default async function CataloguePage({
                         ))}
                     </ul>
                   )}
-                  <div className="mt-auto flex flex-wrap gap-3">
-                    <Link
-                      href={`/get-started?program=${GET_STARTED_KEY[slug]}`}
-                      className="rounded-[10px] bg-brand-gradient px-6 py-3 text-[14px] font-extrabold text-white"
-                    >
-                      {soon ? "Register your interest" : cents ? "Get started" : "Talk to us"}
-                    </Link>
-                    <Link
-                      href={p.pageUrl || "/"}
-                      className="rounded-[10px] bg-brand-lavender px-6 py-3 text-[14px] font-extrabold text-brand-purple hover:bg-brand-purple hover:text-white"
-                    >
-                      See the details →
-                    </Link>
+                  <div className="mt-auto flex flex-wrap items-end gap-3">
+                    {GET_STARTED_KEY[slug] ? (
+                      <Link
+                        href={`/get-started?program=${GET_STARTED_KEY[slug]}`}
+                        className="rounded-[10px] bg-brand-gradient px-6 py-3 text-[14px] font-extrabold text-white"
+                      >
+                        {soon ? "Register your interest" : cents ? "Get started" : "Talk to us"}
+                      </Link>
+                    ) : cents ? (
+                      <BuyButton programSlug={slug} label={p.ctaLabel || "Buy now"} className="w-full" />
+                    ) : (
+                      <Link
+                        href="/contact"
+                        className="rounded-[10px] bg-brand-gradient px-6 py-3 text-[14px] font-extrabold text-white"
+                      >
+                        Talk to us
+                      </Link>
+                    )}
+                    {p.pageUrl && (
+                      <Link
+                        href={p.pageUrl}
+                        className="rounded-[10px] bg-brand-lavender px-6 py-3 text-[14px] font-extrabold text-brand-purple hover:bg-brand-purple hover:text-white"
+                      >
+                        See the details →
+                      </Link>
+                    )}
                   </div>
                 </article>
               );

@@ -303,8 +303,8 @@ export const Dashboard = async () => {
         <BigJob
           href="/admin/collections/students/create"
           emoji="🎉"
-          title="Someone paid"
-          hint="Add them. They get their portal link by email automatically."
+          title="Add a customer"
+          hint="Card payments add people automatically. Use this for bank transfers or cash."
         />
         <BigJob
           href="/admin/collections/coaching-sessions/create"
@@ -317,6 +317,18 @@ export const Dashboard = async () => {
           emoji="📎"
           title="Send someone a file"
           hint="Feedback, a template, a session summary. Only they can open it."
+        />
+        <BigJob
+          href="/admin/collections/short-courses/create"
+          emoji="🎓"
+          title="Add a new course"
+          hint="Name, price, lessons. Tick Published and it's on sale."
+        />
+        <BigJob
+          href="/admin/collections/articles/create"
+          emoji="✍️"
+          title="Write an article"
+          hint="Blog and guides. Add a picture, then tick Published."
         />
         <BigJob
           href="/admin/collections/programs"
@@ -372,6 +384,11 @@ export const Dashboard = async () => {
           href="/admin/collections/short-courses"
           title="Short courses"
           hint="Add a course, set its price or make it free, then publish it."
+        />
+        <Shortcut
+          href="/admin/collections/articles"
+          title="Articles"
+          hint="Every blog and guide. Edit the words, picture or box at the bottom."
         />
         <Shortcut
           href="/admin/collections/testimonials"

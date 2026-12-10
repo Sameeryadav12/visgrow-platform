@@ -145,7 +145,7 @@ export default async function AcceleratorPage() {
 
               <p className="mb-9 max-w-[540px] text-[17px] leading-[1.65] text-white/90">
                 Not another course you&apos;ll abandon by day three. A
-                structured, coached sprint from stuck to job-ready — mindset,
+                structured sprint from stuck to job-ready — mindset,
                 personal brand, resume, LinkedIn, interviews and the hidden job
                 market, one focused day at a time.
               </p>

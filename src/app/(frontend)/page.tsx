@@ -297,7 +297,7 @@ const faqs = [
   },
   {
     q: "How is the 14-Day Accelerator different from ongoing coaching?",
-    a: "The Accelerator is a structured sprint — 14 modules, one per day, with a fixed deadline that creates momentum. Ongoing coaching is a 6-month program with fortnightly sessions for people who want sustained support as their situation evolves. Most people start with the Accelerator.",
+    a: "The Accelerator is a structured sprint — 14 modules, one per day, with a fixed deadline that creates momentum. Ongoing coaching is a 6-month program with fortnightly sessions for people who want sustained support as their situation evolves. Not sure where to start? Begin with the Career Strategy & Gap Analysis.",
   },
   {
     q: "Are your internships real work, or just shadowing?",

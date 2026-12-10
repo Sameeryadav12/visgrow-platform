@@ -17,7 +17,7 @@ export const Payments: CollectionConfig = {
     defaultColumns: ["customerName", "programName", "amountFormatted", "status", "paidAt"],
     listSearchableFields: ["customerName", "customerEmail", "stripeSessionId"],
     description:
-      "Every payment taken through the website. Written automatically by Stripe — these can't be edited, so they stay trustworthy.",
+      "Every payment taken through the website. Written automatically by Stripe — these can't be edited, so they stay trustworthy. To refund someone, open the payment in your Stripe dashboard (search the Stripe checkout ID shown here). The status here updates itself afterwards.",
   },
   defaultSort: "-paidAt",
   access: {
