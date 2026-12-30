@@ -8,6 +8,7 @@ import BackToTop from "@/components/BackToTop";
 import ScrollReveal from "@/components/ScrollReveal";
 import StickyCta from "@/components/StickyCta";
 import PublicChrome from "@/components/PublicChrome";
+import HydrationGuard from "@/components/HydrationGuard";
 import { getNavigation, getSiteSettings } from "@/lib/cms";
 
 const bebas = localFont({
@@ -54,6 +55,15 @@ export default async function RootLayout({
       className={`${bebas.variable} ${raleway.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        {/* Until the page's scripts are running, ignore form submits so a fast
+            tap can't send typed details into the address bar. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "document.addEventListener('submit',function(e){if(!window.__ready){e.preventDefault();}},true);",
+          }}
+        />
+        <HydrationGuard />
         {/* Keyboard users would otherwise tab through the entire menu on
             every single page before reaching the content. */}
         <a href="#main" className="skip-link">
