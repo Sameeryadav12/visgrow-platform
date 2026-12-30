@@ -149,16 +149,6 @@ export default function Header({
         </nav>
 
         <div className="hidden xl:flex items-center gap-3">
-          {/* Existing customers only. Deliberately a quiet text link, not a
-              button: the header's job is to convert strangers, and a prominent
-              "Sign in" makes a first-time visitor feel they're in the wrong
-              place. People who already paid will look for it, and find it. */}
-          <Link
-            href="/sign-in"
-            className="whitespace-nowrap text-[13.5px] font-semibold text-brand-sub transition-colors hover:text-brand-purple"
-          >
-            Sign in
-          </Link>
           <Link
             href="/contact"
             className="whitespace-nowrap rounded-full px-5 py-2.5 text-[14px] font-bold text-[var(--color-ink)] border-2 border-[var(--color-line)] hover:border-brand-purple transition-colors"
@@ -243,13 +233,6 @@ export default function Header({
               onClick={() => setMobileOpen(false)}
             >
               Contact
-            </Link>
-            <Link
-              href="/sign-in"
-              className="flex min-h-[52px] items-center text-[16px] font-bold text-[var(--color-ink)]"
-              onClick={() => setMobileOpen(false)}
-            >
-              Sign in
             </Link>
           </div>
 

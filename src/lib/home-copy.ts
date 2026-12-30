@@ -1,5 +1,6 @@
 import { getPayload } from "payload";
 import config from "@payload-config";
+import { isDiscontinued } from "@/lib/lite";
 
 /**
  * The home page's copy, with the current wording as the fallback for every
@@ -79,7 +80,7 @@ export const homeDefaults = {
       {
         number: "01 — Coaching",
         title: "Career Coaching",
-        body: "Career Strategy & Gap Analysis, a resume that survives ATS, and interview coaching that builds genuine confidence — plus the 14-Day Career Accelerator.",
+        body: "Career Strategy & Gap Analysis, a resume that survives ATS, and interview coaching that builds genuine confidence.",
         href: "/students-graduates/career-coaching",
         ctaLabel: "Explore Career Coaching",
       },
@@ -115,20 +116,16 @@ export const homeDefaults = {
   how: {
     steps: [
       {
-        title: "Career Strategy & Gap Analysis",
-        body: "We find the exact reason you're being passed over — before you spend money on anything else.",
+        title: "Get in touch with Visgrow",
+        body: "Send an enquiry or give us a call. It takes two minutes and there's no obligation.",
       },
       {
-        title: "Choose your pathway",
-        body: "Coaching, the 14-Day Accelerator, or a Hosted Internship — based on what you actually need.",
+        title: "Discuss your goals and find the right service",
+        body: "We talk through where you're stuck and where you want to be, then recommend what fits. Even if that's something small.",
       },
       {
-        title: "Do the work, with us beside you",
-        body: "Structured sessions, honest feedback, real accountability. Not a course you forget about.",
-      },
-      {
-        title: "Walk in ready",
-        body: "You'll know your story, your value, and how to prove both in the room.",
+        title: "Begin your personalised career development journey",
+        body: "Work with us on a plan built around you, with honest feedback and real accountability.",
       },
     ],
   },
@@ -138,7 +135,6 @@ export const homeDefaults = {
       { value: 1000, suffix: "+", label: "Students coached" },
       { value: 20, suffix: "+", label: "Years founder industry experience" },
       { value: 20000, suffix: "+", label: "Professional network" },
-      { value: 14, suffix: "", label: "Modules in the Career Accelerator" },
     ],
   },
 
@@ -159,12 +155,12 @@ export const homeDefaults = {
 /** Returns a string from the CMS, or the current wording if it's blank. */
 export const pick = (cms: unknown, fallback: string): string => {
   const v = typeof cms === "string" ? cms.trim() : "";
-  return v || fallback;
+  return v && !isDiscontinued(v) ? v : fallback;
 };
 
 /** Returns a CMS array if it has entries, or the current one if not. */
 export function pickList<C, F>(cms: C[] | null | undefined, fallback: F[]): C[] | F[] {
-  return cms && cms.length ? cms : fallback;
+  return cms && cms.length && !isDiscontinued(cms) ? cms : fallback;
 }
 
 export async function getHomeCopy() {

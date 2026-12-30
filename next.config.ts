@@ -18,6 +18,30 @@ const nextConfig: NextConfig = {
   // and Next treats that as a different origin. Has no effect in production.
   allowedDevOrigins: ["127.0.0.1", "localhost"],
 
+  // Pages from the full platform that are not part of the launch site. Anyone
+  // arriving on an old link (a bookmark, an old email, Google) is sent to the
+  // nearest page that exists. Temporary (307) redirects, so browsers do not
+  // remember them if these pages ever return.
+  async redirects() {
+    const to = (source: string, destination: string) => ({ source, destination, permanent: false });
+    return [
+      to("/students-graduates/14-day-accelerator", "/students-graduates"),
+      to("/catalogue", "/academy"),
+      to("/academy/courses", "/academy"),
+      to("/academy/courses/:slug*", "/academy"),
+      to("/sign-in", "/"),
+      to("/portal", "/"),
+      to("/portal/:path*", "/"),
+      to("/my-program", "/"),
+      to("/my-program/:path*", "/"),
+      to("/my-academy", "/"),
+      to("/my-academy/:path*", "/"),
+      to("/my-courses", "/"),
+      to("/my-courses/:path*", "/"),
+      to("/payment/:path*", "/"),
+    ];
+  },
+
   async headers() {
     return [
       {
@@ -49,17 +73,6 @@ const nextConfig: NextConfig = {
       {
         source: "/admin/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
-      },
-      {
-        // The signed-in areas. The pages already set a noindex meta tag, but
-        // a header also covers non-HTML responses and file downloads, and
-        // no-store stops a customer's own page being served to the next
-        // person from a shared cache or a browser's back button.
-        source: "/:path(portal|my-program)/:rest*",
-        headers: [
-          { key: "X-Robots-Tag", value: "noindex, nofollow" },
-          { key: "Cache-Control", value: "private, no-store, max-age=0" },
-        ],
       },
     ];
   },

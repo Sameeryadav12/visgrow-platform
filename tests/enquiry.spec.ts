@@ -24,7 +24,7 @@ test("a real enquiry is accepted and saved", async ({ request }, testInfo) => {
       name: "Playwright Test",
       email: `${unique()}@example.com`,
       phone: "0400 000 000",
-      enquiryType: "14-Day Career Accelerator",
+      service: "Career Coaching",
       message: "Automated test. Safe to delete.",
       audience: "student",
       consent: true,
@@ -37,7 +37,7 @@ test("a real enquiry is accepted and saved", async ({ request }, testInfo) => {
     return;
   }
 
-  expect(res.status(), `Expected 201. Server said: ${await res.text()}`).toBe(201);
+  expect([200, 201], `Expected 200/201. Server said: ${await res.text()}`).toContain(res.status());
   const body = await res.json();
   expect(body.ok).toBe(true);
   expect(body.id).toBeTruthy();

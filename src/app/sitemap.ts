@@ -18,7 +18,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // The money pages.
     { path: "/students-graduates/career-strategy-gap-analysis", priority: 0.9, freq: "monthly" },
-    { path: "/students-graduates/14-day-accelerator", priority: 0.9, freq: "monthly" },
     { path: "/students-graduates/career-coaching", priority: 0.9, freq: "monthly" },
     { path: "/students-graduates/hosted-internships", priority: 0.9, freq: "monthly" },
 
@@ -32,7 +31,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/education-partners", priority: 0.8, freq: "monthly" },
     { path: "/academy", priority: 0.8, freq: "monthly" },
     { path: "/academy/skills-development", priority: 0.7, freq: "monthly" },
-    { path: "/catalogue", priority: 0.9, freq: "weekly" },
 
     // Supporting.
     { path: "/about", priority: 0.6, freq: "monthly" },

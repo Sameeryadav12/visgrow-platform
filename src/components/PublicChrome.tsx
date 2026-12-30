@@ -16,7 +16,8 @@ import { usePathname } from "next/navigation";
  * layout that uses it stays a server component.
  */
 
-const PRIVATE_AREAS = ["/portal", "/my-program", "/my-academy", "/my-courses"];
+// There are no signed-in areas on the launch version of the site.
+const PRIVATE_AREAS: string[] = [];
 
 export default function PublicChrome({
   children,

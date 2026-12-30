@@ -1,8 +1,8 @@
 import type { LegalSection } from "@/components/LegalPage";
 
 /**
- * Source: Mustafa's approved refund document, dated 4 November 2026.
- * Wording is verbatim. Edit it only when Mustafa sends a new version.
+ * Source: Mustafa's approved refund policy, dated 28 December 2026.
+ * Wording is verbatim. Edit only when Mustafa sends a new version.
  */
 export const refundSections: LegalSection[] = [
   {
@@ -24,15 +24,22 @@ export const refundSections: LegalSection[] = [
         "t": "ul",
         "v": [
           "Career Strategy & Gap Analysis",
-          "14-Day Career Accelerator",
           "Ongoing Career Coaching",
           "Visgrow-Hosted Internship & Career Development Programs",
-          "Other online courses, digital resources and career development services offered by Visgrow"
+          "Facilitator-led workshops, workforce capability development, employer and education partner services, and other agreed career development services offered by Visgrow"
         ]
       },
       {
         "t": "p",
         "v": "Some services may be subject to additional program-specific agreements provided before enrolment or purchase."
+      },
+      {
+        "t": "p",
+        "v": "For facilitator-led workshops, employer and education partner services, any service-specific cancellation and rescheduling conditions will be agreed in writing before engagement, without limiting applicable statutory rights."
+      },
+      {
+        "t": "p",
+        "v": "Website enquiries do not constitute purchases or confirmed bookings. Services are arranged directly with clients following discussion, and invoices and payments are handled separately from the public website."
       },
       {
         "t": "p",
@@ -45,7 +52,7 @@ export const refundSections: LegalSection[] = [
     "blocks": [
       {
         "t": "p",
-        "v": "Visgrow's programs involve professional expertise, personalised services, training materials, intellectual property, administrative preparation and resources that may become available immediately following purchase."
+        "v": "Visgrow’s services involve professional expertise, personalised services, training materials, intellectual property, administrative preparation and resources supplied as part of agreed service delivery."
       },
       {
         "t": "p",
@@ -53,11 +60,11 @@ export const refundSections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "2.1 Visgrow does not generally provide refunds for change of mind once services have commenced or digital course materials and resources have been made available, except where expressly provided under this Policy or required by law."
+        "v": "2.1 Visgrow does not generally provide refunds for change of mind once services have commenced or agreed service materials and resources have been supplied, except where expressly provided under this Policy or required by law."
       },
       {
-        "t": "h",
-        "v": "Refunds are not ordinarily available simply because a client:"
+        "t": "p",
+        "v": "2.2 Refunds are not ordinarily available simply because a client:"
       },
       {
         "t": "ul",
@@ -72,7 +79,7 @@ export const refundSections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "2.3 For voluntary cancellations, accessing, viewing, downloading or receiving program resources may affect refund eligibility."
+        "v": "2.3 For voluntary cancellations, the provision of agreed program resources may be taken into account when assessing refund eligibility, subject to applicable law."
       },
       {
         "t": "p",
@@ -96,8 +103,8 @@ export const refundSections: LegalSection[] = [
         "v": "Visgrow offers a seven-day money-back satisfaction guarantee for its Career Strategy & Gap Analysis consultation."
       },
       {
-        "t": "h",
-        "v": "Eligibility"
+        "t": "p",
+        "v": "3.1 Eligibility"
       },
       {
         "t": "p",
@@ -116,8 +123,8 @@ export const refundSections: LegalSection[] = [
         ]
       },
       {
-        "t": "h",
-        "v": "Refund Entitlement"
+        "t": "p",
+        "v": "3.2 Refund Entitlement"
       },
       {
         "t": "p",
@@ -128,8 +135,8 @@ export const refundSections: LegalSection[] = [
         "v": "This guarantee applies specifically to the Career Strategy & Gap Analysis consultation and does not extend to other Visgrow services purchased separately."
       },
       {
-        "t": "h",
-        "v": "Limitations"
+        "t": "p",
+        "v": "3.3 Limitations"
       },
       {
         "t": "p",
@@ -144,89 +151,12 @@ export const refundSections: LegalSection[] = [
         "v": "These limitations do not affect any statutory rights or remedies."
       },
       {
-        "t": "h",
-        "v": "Career Outcomes"
+        "t": "p",
+        "v": "3.4 Career Outcomes"
       },
       {
         "t": "p",
         "v": "The guarantee relates to satisfaction with the consultation itself and does not guarantee employment, interviews, promotions or other career outcomes."
-      }
-    ]
-  },
-  {
-    "heading": "14-Day Career Accelerator and Online Courses",
-    "blocks": [
-      {
-        "t": "p",
-        "v": "The 14-Day Career Accelerator is a structured online learning program that may include video lessons, exercises, downloadable materials, templates, frameworks, assessments and related support."
-      },
-      {
-        "t": "h",
-        "v": "Program Access"
-      },
-      {
-        "t": "p",
-        "v": "Unless otherwise specified, digital access is provided following successful payment and enrolment."
-      },
-      {
-        "t": "p",
-        "v": "Clients acknowledge that the program provides access to proprietary educational content and resources."
-      },
-      {
-        "t": "h",
-        "v": "Change-of-Mind Refunds"
-      },
-      {
-        "t": "p",
-        "v": "Once access to the online course, learning platform or digital resources has been provided, Visgrow does not offer refunds for change of mind."
-      },
-      {
-        "t": "p",
-        "v": "This applies even where the client:"
-      },
-      {
-        "t": "ul",
-        "v": [
-          "Has not completed the course.",
-          "Has not viewed every lesson or resource.",
-          "Has downloaded or accessed only part of the content.",
-          "Decides the course is no longer required.",
-          "Does not have sufficient time to complete the program.",
-          "Changes their career direction or personal circumstances.",
-          "Chooses not to undertake the recommended activities."
-        ]
-      },
-      {
-        "t": "p",
-        "v": "The 14-day program duration does not constitute a 14-day cooling-off or refund period."
-      },
-      {
-        "t": "h",
-        "v": "Cancellation Before Access"
-      },
-      {
-        "t": "p",
-        "v": "Where a client requests cancellation before digital access has been provided and before any associated services have commenced, a full refund will ordinarily be available."
-      },
-      {
-        "t": "h",
-        "v": "Technical Issues"
-      },
-      {
-        "t": "p",
-        "v": "Clients experiencing technical difficulties should contact Visgrow promptly so that reasonable assistance can be provided."
-      },
-      {
-        "t": "p",
-        "v": "Technical issues do not automatically establish an entitlement to a refund where the issue can be appropriately resolved. However, where a product or service fails to meet applicable consumer guarantees, Visgrow will provide the remedy required by law."
-      },
-      {
-        "t": "h",
-        "v": "Other Online Courses"
-      },
-      {
-        "t": "p",
-        "v": "Unless otherwise specified in the applicable product description, these provisions also apply to other digital courses and self-paced learning programs offered by Visgrow."
       }
     ]
   },
@@ -242,8 +172,8 @@ export const refundSections: LegalSection[] = [
         "v": "Depending on the selected package, services may include resume development, LinkedIn optimisation, interview preparation, career strategy, professional branding and access to Visgrow resources."
       },
       {
-        "t": "h",
-        "v": "Cancellation Before Commencement"
+        "t": "p",
+        "v": "4.1 Cancellation Before Commencement"
       },
       {
         "t": "p",
@@ -257,7 +187,7 @@ export const refundSections: LegalSection[] = [
         "t": "ul",
         "v": [
           "No coaching or consultation sessions have commenced.",
-          "No digital resources or coaching materials have been supplied or made accessible.",
+          "No agreed coaching materials or program resources have been supplied.",
           "No substantive personalised work or preparation has commenced."
         ]
       },
@@ -266,8 +196,8 @@ export const refundSections: LegalSection[] = [
         "v": "Where agreed preparatory work or services have already commenced, Visgrow may assess any voluntary refund by reference to the services delivered, reasonable costs incurred and applicable law."
       },
       {
-        "t": "h",
-        "v": "Cancellation After Commencement"
+        "t": "p",
+        "v": "4.2 Cancellation After Commencement"
       },
       {
         "t": "p",
@@ -293,8 +223,8 @@ export const refundSections: LegalSection[] = [
         "v": "Any discretionary partial refund will be considered individually, taking into account services delivered, personalised work completed, resources supplied and reasonable costs incurred."
       },
       {
-        "t": "h",
-        "v": "Rescheduling and Missed Appointments"
+        "t": "p",
+        "v": "4.3 Rescheduling and Missed Appointments"
       },
       {
         "t": "p",
@@ -309,8 +239,8 @@ export const refundSections: LegalSection[] = [
         "v": "Rescheduling is subject to availability."
       },
       {
-        "t": "h",
-        "v": "Pausing Coaching"
+        "t": "p",
+        "v": "4.4 Pausing Coaching"
       },
       {
         "t": "p",
@@ -321,8 +251,8 @@ export const refundSections: LegalSection[] = [
         "v": "Such requests will be considered individually and any agreed changes confirmed in writing."
       },
       {
-        "t": "h",
-        "v": "Employment Outcomes"
+        "t": "p",
+        "v": "4.5 Employment Outcomes"
       },
       {
         "t": "p",
@@ -354,12 +284,12 @@ export const refundSections: LegalSection[] = [
         "v": "The specific duration, learning activities, supervision arrangements, resources and program inclusions will be outlined in the applicable Program Agreement and Program Schedule."
       },
       {
-        "t": "h",
-        "v": "Program Enrolment and Commencement"
+        "t": "p",
+        "v": "5.1 Program Application, Enrolment and Commencement"
       },
       {
         "t": "p",
-        "v": "Enrolment is confirmed upon acceptance of the participant's application, agreement to the applicable terms and receipt of the required payment."
+        "v": "Prospective participants first enquire, discuss their suitability with Visgrow and complete the application process directly with us. Enrolment is confirmed upon acceptance of the application, agreement to the applicable terms and receipt of the required payment arranged separately from the website."
       },
       {
         "t": "p",
@@ -370,8 +300,8 @@ export const refundSections: LegalSection[] = [
         "v": "The commencement of these services may occur before simulated project activities begin."
       },
       {
-        "t": "h",
-        "v": "Cancellation Before Commencement"
+        "t": "p",
+        "v": "5.2 Cancellation Before Commencement"
       },
       {
         "t": "p",
@@ -386,8 +316,8 @@ export const refundSections: LegalSection[] = [
         "v": "Where reasonable preparatory work or agreed services have already commenced, any proposed deduction will be assessed by reference to the work undertaken, reasonable costs incurred, agreed contractual terms and applicable law."
       },
       {
-        "t": "h",
-        "v": "Cancellation After Commencement"
+        "t": "p",
+        "v": "5.3 Cancellation After Commencement"
       },
       {
         "t": "p",
@@ -413,8 +343,8 @@ export const refundSections: LegalSection[] = [
         "v": "Where a discretionary partial refund is considered, Visgrow may take into account the services delivered, resources provided, personalised preparation completed, supervised learning activities undertaken and reasonable costs incurred."
       },
       {
-        "t": "h",
-        "v": "Learning Resources and Digital Access"
+        "t": "p",
+        "v": "5.4 Learning Resources"
       },
       {
         "t": "p",
@@ -422,15 +352,15 @@ export const refundSections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "Access to or use of these materials may affect eligibility for a voluntary change-of-mind refund."
+        "v": "The provision and use of these materials may be considered when assessing a discretionary change-of-mind refund, subject to applicable law."
       },
       {
         "t": "p",
         "v": "The provision of learning materials does not automatically remove statutory refund rights."
       },
       {
-        "t": "h",
-        "v": "Deferrals and Exceptional Circumstances"
+        "t": "p",
+        "v": "5.5 Deferrals and Exceptional Circumstances"
       },
       {
         "t": "p",
@@ -445,8 +375,8 @@ export const refundSections: LegalSection[] = [
         "v": "Any agreed deferral or revised schedule will be confirmed in writing."
       },
       {
-        "t": "h",
-        "v": "Hosting and Program Delivery"
+        "t": "p",
+        "v": "5.6 Hosting and Program Delivery"
       },
       {
         "t": "p",
@@ -465,8 +395,8 @@ export const refundSections: LegalSection[] = [
         "v": "Where Visgrow cannot deliver a material component of the agreed program, it will consider appropriate alternatives or remedies, including refunds where required by law."
       },
       {
-        "t": "h",
-        "v": "Completion and Career Outcomes"
+        "t": "p",
+        "v": "5.7 Completion and Career Outcomes"
       },
       {
         "t": "p",
@@ -481,8 +411,8 @@ export const refundSections: LegalSection[] = [
         "v": "A participant's failure to achieve a particular career outcome does not, by itself, establish an entitlement to a refund."
       },
       {
-        "t": "h",
-        "v": "Separate Program Agreements"
+        "t": "p",
+        "v": "5.8 Separate Program Agreements"
       },
       {
         "t": "p",
@@ -495,7 +425,7 @@ export const refundSections: LegalSection[] = [
     ]
   },
   {
-    "heading": "Digital Resources and Intellectual Property",
+    "heading": "Training Resources and Intellectual Property",
     "blocks": [
       {
         "t": "p",
@@ -511,11 +441,11 @@ export const refundSections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "Where a client voluntarily withdraws after accessing substantial digital resources, Visgrow may consider the nature and value of the resources supplied when assessing a discretionary refund."
+        "v": "Where a client voluntarily withdraws after receiving substantial agreed learning or training resources, Visgrow may consider the nature and value of the resources supplied when assessing a discretionary refund."
       },
       {
         "t": "p",
-        "v": "Where a program is cancelled, Visgrow may deactivate associated course and resource access, subject to any continuing contractual or statutory rights."
+        "v": "Where a program is cancelled, any ongoing entitlement to use restricted or time-limited program resources will be subject to the agreed terms and continuing contractual or statutory rights."
       }
     ]
   },
@@ -592,7 +522,7 @@ export const refundSections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "Nothing in this Policy, including any cancellation conditions, digital access restrictions, refund exclusions or time limits, restricts these statutory rights."
+        "v": "Nothing in this Policy, including any cancellation conditions, restrictions on the use of learning resources, refund exclusions or time limits, restricts these statutory rights."
       }
     ]
   },
@@ -641,7 +571,7 @@ export const refundSections: LegalSection[] = [
     "blocks": [
       {
         "t": "p",
-        "v": "Approved refunds will ordinarily be processed using the original payment method."
+        "v": "Approved refunds will ordinarily be processed using the original payment method, via the payment provider or accounting arrangements used for the original transaction."
       },
       {
         "t": "p",
@@ -688,6 +618,10 @@ export const refundSections: LegalSection[] = [
       {
         "t": "p",
         "v": "Email: admin@visgrow.com.au"
+      },
+      {
+        "t": "p",
+        "v": "Last updated: 28 December 2026"
       }
     ]
   }

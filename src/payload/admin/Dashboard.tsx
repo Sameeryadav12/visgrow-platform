@@ -301,30 +301,6 @@ export const Dashboard = async () => {
         }}
       >
         <BigJob
-          href="/admin/collections/students/create"
-          emoji="🎉"
-          title="Add a customer"
-          hint="Card payments add people automatically. Use this for bank transfers or cash."
-        />
-        <BigJob
-          href="/admin/collections/coaching-sessions/create"
-          emoji="📅"
-          title="Book a session"
-          hint="It shows up in their portal with the time, link and what to bring."
-        />
-        <BigJob
-          href="/admin/collections/student-documents/create"
-          emoji="📎"
-          title="Send someone a file"
-          hint="Feedback, a template, a session summary. Only they can open it."
-        />
-        <BigJob
-          href="/admin/collections/short-courses/create"
-          emoji="🎓"
-          title="Add a new course"
-          hint="Name, price, lessons. Tick Published and it's on sale."
-        />
-        <BigJob
           href="/admin/collections/articles/create"
           emoji="✍️"
           title="Write an article"
@@ -381,11 +357,6 @@ export const Dashboard = async () => {
           hint="Answer the awkward questions honestly."
         />
         <Shortcut
-          href="/admin/collections/short-courses"
-          title="Short courses"
-          hint="Add a course, set its price or make it free, then publish it."
-        />
-        <Shortcut
           href="/admin/collections/articles"
           title="Articles"
           hint="Every blog and guide. Edit the words, picture or box at the bottom."
@@ -399,59 +370,6 @@ export const Dashboard = async () => {
           href="/admin/collections/company-logos"
           title="Company logos"
           hint="The scrolling strip. Untick 'active' to hide one."
-        />
-      </div>
-
-      <p
-        style={{
-          margin: "0 0 12px",
-          fontSize: 11.5,
-          fontWeight: 800,
-          letterSpacing: 1.4,
-          textTransform: "uppercase",
-          color: "#9b93ad",
-        }}
-      >
-        Your customers
-      </p>
-
-      <div
-        style={{
-          display: "grid",
-          gap: 14,
-          gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-          marginBottom: 30,
-        }}
-      >
-        <Shortcut
-          href="/admin/collections/students"
-          title="Customers"
-          hint="Everyone who has paid. Tick what they bought and they see it in their portal."
-        />
-        <Shortcut
-          href="/admin/collections/coaching-sessions"
-          title="Sessions"
-          hint="One-to-ones you've booked, with the link and the prep notes."
-        />
-        <Shortcut
-          href="/admin/collections/student-documents"
-          title="Customer files"
-          hint="Feedback and templates you've sent. Private to each person."
-        />
-        <Shortcut
-          href="/admin/collections/lessons"
-          title="Program days"
-          hint="The 14 Accelerator days — videos, tasks and downloads."
-        />
-        <Shortcut
-          href="/admin/collections/academy-modules"
-          title="Academy modules"
-          hint="The Skills Development modules — videos, tasks and links."
-        />
-        <Shortcut
-          href="/admin/collections/payments"
-          title="Payments"
-          hint="Every card payment, recorded automatically. Read-only."
         />
       </div>
 

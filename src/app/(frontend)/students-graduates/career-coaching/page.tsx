@@ -117,8 +117,8 @@ const faqs = [
     a: "A resume service sells you a document. We diagnose why you're being passed over first — and often the resume isn't the main problem. You get the document too, but built on an actual strategy rather than a template swap.",
   },
   {
-    q: "Should I do coaching or the 14-Day Accelerator?",
-    a: "Coaching is open-ended and paced around you. The Accelerator is a structured 14-day sprint with a deadline that creates momentum — most people who feel stuck rather than confused do better with the Accelerator. If you're unsure, the Gap Analysis will tell you which one fits.",
+    q: "Should I start with coaching or the Gap Analysis?",
+    a: "Coaching is open-ended and paced around you. The Career Strategy & Gap Analysis is a single session that identifies exactly what's holding you back, so it's a good first step if you're unsure. Either way, send us an enquiry and we'll talk it through with you.",
   },
   {
     q: "Will you apply for jobs on my behalf?",
@@ -174,10 +174,10 @@ export default async function CareerCoachingPage() {
               See what&apos;s included →
             </Link>
             <Link
-              href="/students-graduates/14-day-accelerator"
+              href="/get-started?program=coaching"
               className="rounded-xl border-2 border-white/70 px-8 py-4 text-[15px] font-extrabold text-white transition-all hover:-translate-y-1 hover:bg-white/15"
             >
-              Compare to the 14-Day Accelerator
+              Enquire Now
             </Link>
           </div>
         </div>

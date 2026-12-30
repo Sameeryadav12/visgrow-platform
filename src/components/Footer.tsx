@@ -11,7 +11,6 @@ const columns = [
     links: [
       { label: "Career Strategy & Gap Analysis", href: "/students-graduates/career-strategy-gap-analysis" },
       { label: "Career Coaching", href: "/students-graduates/career-coaching" },
-      { label: "14-Day Career Accelerator", href: "/students-graduates/14-day-accelerator" },
       { label: "Visgrow-Hosted Internships", href: "/students-graduates/hosted-internships" },
       { label: "Pricing", href: "/#pricing" },
       { label: "Success Stories", href: "/#success-stories" },
@@ -30,7 +29,6 @@ const columns = [
   {
     title: "Academy",
     links: [
-      { label: "Online Short Course Catalogue", href: "/catalogue" },
       { label: "Skills Development", href: "/academy/skills-development" },
       { label: "Workshop Packages & Pricing", href: "/academy#pricing" },
       { label: "Book a Workshop", href: "/academy#book" },
@@ -137,11 +135,6 @@ export default async function Footer() {
             </Link>
             <Link href="/refund-policy" className="block py-2 transition-colors hover:text-brand-purple">
               Refund Policy
-            </Link>
-            {/* Second way in. Someone hunting for their login checks the
-                footer as often as the header. */}
-            <Link href="/sign-in" className="block py-2 transition-colors hover:text-brand-purple">
-              Customer sign in
             </Link>
           </div>
         </div>

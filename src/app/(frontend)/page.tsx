@@ -14,7 +14,6 @@ import {
   getFaqs,
   getPrograms,
   getTestimonials,
-  isAcceleratorOpen,
   logoSrc,
 } from "@/lib/cms";
 import { getHomeCopy, homeDefaults, pick, pickList } from "@/lib/home-copy";
@@ -98,7 +97,7 @@ const pillars = [
   {
     num: "01 — Coaching",
     title: "Career Coaching",
-    body: "Career Strategy & Gap Analysis, a resume that survives ATS, and interview coaching that builds genuine confidence — plus the 14-Day Career Accelerator.",
+    body: "Career Strategy & Gap Analysis, a resume that survives ATS, and interview coaching that builds genuine confidence.",
     href: "/students-graduates/career-coaching",
     cta: "Explore Career Coaching",
   },
@@ -128,7 +127,6 @@ const stats = [
   { to: 1000, suffix: "+", label: "Students coached" },
   { to: 20, suffix: "+", label: "Years founder industry experience" },
   { to: 20000, suffix: "+", label: "Professional network" },
-  { to: 14, suffix: "", label: "Modules in the Career Accelerator" },
 ];
 
 const testimonials = [
@@ -167,23 +165,18 @@ const testimonials = [
 const steps = [
   {
     n: "01",
-    title: "Career Strategy & Gap Analysis",
-    body: "We find the exact reason you're being passed over — before you spend money on anything else.",
+    title: "Get in touch with Visgrow",
+    body: "Send an enquiry or give us a call. It takes two minutes and there's no obligation.",
   },
   {
     n: "02",
-    title: "Choose your pathway",
-    body: "Coaching, the 14-Day Accelerator, or a Hosted Internship — based on what you actually need.",
+    title: "Discuss your goals and find the right service",
+    body: "We talk through where you're stuck and where you want to be, then recommend what fits. Even if that's something small.",
   },
   {
     n: "03",
-    title: "Do the work, with us beside you",
-    body: "Structured sessions, honest feedback, real accountability. Not a course you forget about.",
-  },
-  {
-    n: "04",
-    title: "Walk in ready",
-    body: "You'll know your story, your value, and how to prove both in the room.",
+    title: "Begin your personalised career development journey",
+    body: "Work with us on a plan built around you, with honest feedback and real accountability.",
   },
 ];
 
@@ -201,21 +194,6 @@ const plans = [
     ],
     href: "/students-graduates/career-strategy-gap-analysis",
     cta: "See what's included →",
-    feat: false,
-  },
-  {
-    name: "14-Day Career Accelerator",
-    sub: "Clarity, confidence, momentum",
-    price: "$699",
-    period: "Coming Soon!",
-    features: [
-      "14 structured modules, one a day",
-      "Daily check-in emails",
-      "Resume + LinkedIn + cover letter rebuild",
-      "Interview practice on Day 14",
-    ],
-    href: "/students-graduates/14-day-accelerator",
-    cta: "See the 14 days →",
     feat: false,
   },
   {
@@ -251,7 +229,6 @@ const plans = [
 
 const compareCols = [
   { key: "gap", name: "Gap Analysis", price: "$199 · one session", feat: false },
-  { key: "accel", name: "14-Day Accelerator", price: "$699 · Coming Soon!", feat: false },
   { key: "coaching", name: "Ongoing Coaching", price: "$2,499 · 6 months", feat: true },
   { key: "intern", name: "Hosted Internship", price: "$3,499 incl. coaching", feat: false },
 ];
@@ -259,27 +236,22 @@ const compareCols = [
 const compareRows: { feature: string; values: (string | boolean)[] }[] = [
   {
     feature: "Best if you…",
-    values: [
-      "Want a straight answer first",
-      "Want momentum, fast",
-      "Want long-term support",
-      "Have no local experience",
-    ],
+    values: ["Want a straight answer first", "Want long-term support", "Want hands-on, supervised experience"],
   },
   {
     feature: "Time commitment",
-    values: ["One 60–90 min session", "14 days, ~1 hr a day", "3–6 months, fortnightly", "120 hours"],
+    values: ["One 60–90 min session", "3–6 months, fortnightly", "120 hours"],
   },
-  { feature: "Career Strategy & Gap Analysis", values: [true, true, true, true] },
-  { feature: "ATS-ready resume coaching", values: ["Audit only", true, "✓ Personalised, unlimited revisions*", true] },
-  { feature: "LinkedIn optimisation", values: ["Audit only", true, "✓ Personalised, unlimited revisions*", true] },
-  { feature: "Cover letter coaching", values: [false, true, true, true] },
-  { feature: "Interview coaching", values: [false, true, "✓ Personalised, ongoing*", true] },
-  { feature: "Personal brand & elevator pitch", values: [false, true, true, true] },
-  { feature: "Hidden job market strategies", values: [false, true, true, true] },
-  { feature: "Real local work experience", values: [false, false, false, true] },
-  { feature: "Reference on completion", values: [false, false, false, true] },
-  { feature: "Payment plan available", values: [false, false, true, true] },
+  { feature: "Career Strategy & Gap Analysis", values: [true, true, true] },
+  { feature: "ATS-ready resume coaching", values: ["Audit only", "✓ Personalised, unlimited revisions*", true] },
+  { feature: "LinkedIn optimisation", values: ["Audit only", "✓ Personalised, unlimited revisions*", true] },
+  { feature: "Cover letter coaching", values: [false, true, true] },
+  { feature: "Interview coaching", values: [false, "✓ Personalised, ongoing*", true] },
+  { feature: "Personal brand & elevator pitch", values: [false, true, true] },
+  { feature: "Hidden job market strategies", values: [false, true, true] },
+  { feature: "Supervised practical project work", values: [false, false, true] },
+  { feature: "Reference on completion", values: [false, false, true] },
+  { feature: "Payment plan available", values: [false, true, true] },
 ];
 
 const faqs = [
@@ -296,16 +268,16 @@ const faqs = [
     a: "Yes — a large portion of our clients are international students and graduates. You don't need PR or citizenship to get hired here, but you do need a strategy that accounts for how Australian employers actually screen and hire. That's exactly what we build with you.",
   },
   {
-    q: "How is the 14-Day Accelerator different from ongoing coaching?",
-    a: "The Accelerator is a structured sprint — 14 modules, one per day, with a fixed deadline that creates momentum. Ongoing coaching is a 6-month program with fortnightly sessions for people who want sustained support as their situation evolves. Not sure where to start? Begin with the Career Strategy & Gap Analysis.",
+    q: "What happens after I send an enquiry?",
+    a: "We contact you personally to talk through your goals, answer your questions and work out which service, if any, is the right fit. Sending an enquiry isn't a booking or a commitment. Not sure where to start? Begin with the Career Strategy & Gap Analysis.",
   },
   {
     q: "Are your internships real work, or just shadowing?",
-    a: "Real work. Visgrow-Hosted Internships are supervised by us directly — you'll work on actual client-facing deliverables, not observe someone else doing them. You finish with a portfolio piece and a genuine reference, not a certificate of attendance.",
+    a: "Hands-on, not shadowing. Our internships are built around simulated professional projects, supervised practical learning and career development, so you do the work rather than watch it. External placements or live commercial projects may be available where appropriate, but they are not guaranteed. You finish with something real to show and talk about.",
   },
   {
     q: "I can't afford this right now. What are my options?",
-    a: "Start with the Career Strategy & Gap Analysis — it's the lowest-cost entry point and often the highest-value hour you'll spend, because it tells you exactly what to fix. Payment plans are available on Ongoing Career Coaching and the Hosted Internship; ask us when you enquire.",
+    a: "Start with the Career Strategy & Gap Analysis — it's the lowest-cost entry point and often the highest-value hour you'll spend, because it tells you exactly what to fix. Payment plans may be available on Ongoing Career Coaching and the Hosted Internship; ask us when you enquire.",
   },
   {
     q: "How do I get started?",
@@ -338,18 +310,12 @@ export default async function Home() {
         name: l.name,
       }));
 
-  // The Accelerator opens by itself once all 14 days have videos. From then on
-  // the "Coming Soon!" wording must disappear without anyone editing it.
-  const acceleratorOpen = await isAcceleratorOpen();
-  const noSoon = (note: string) =>
-    acceleratorOpen && /coming soon/i.test(note) ? "14 days" : note;
-
   const pricing = cmsPrograms.length
     ? cmsPrograms.map((p) => ({
         name: p.title,
         sub: p.tagline ?? "",
         price: p.price ?? "",
-        period: p.slug === "14-day-accelerator" ? noSoon(p.priceNote ?? "") : p.priceNote ?? "",
+        period: p.priceNote ?? "",
         features: (p.includes ?? []).map((f) => f.item),
         href: p.pageUrl ?? "/get-started",
         cta: p.ctaLabel ?? "See what's included →",
@@ -358,14 +324,12 @@ export default async function Home() {
       }))
     : plans.map((p) => ({
         ...p,
-        period: p.name.includes("Accelerator") ? noSoon(p.period) : p.period,
         badge: "Signature Program",
       }));
 
   // The comparison table follows the same spotlight Mustafa sets in the admin.
   const compareSlugs: Record<string, string> = {
     gap: "career-strategy-gap-analysis",
-    accel: "14-day-accelerator",
     coaching: "career-coaching",
     intern: "hosted-internships",
   };
@@ -374,12 +338,8 @@ export default async function Home() {
     // The price line comes from the admin, so changing a price there changes
     // it here too. (It used to be fixed text and went stale.)
     const cmsPrice = (prog?.price ?? "").trim();
-    const note = (c.key === "accel" ? noSoon(prog?.priceNote ?? "") : prog?.priceNote ?? "").trim();
-    const price = cmsPrice
-      ? `${cmsPrice}${note ? ` · ${note}` : ""}`
-      : c.key === "accel" && acceleratorOpen
-        ? c.price.replace(/\s*·\s*Coming Soon!/i, " · 14 days")
-        : c.price;
+    const note = (prog?.priceNote ?? "").trim();
+    const price = cmsPrice ? `${cmsPrice}${note ? ` · ${note}` : ""}` : c.price;
     if (!cmsPrograms.length) return { ...c, price, badge: "Signature program" };
     return {
       ...c,
@@ -813,7 +773,7 @@ export default async function Home() {
           <h2 id="results-heading" className="sr-only">
             Success stories and results
           </h2>
-          <div className="grid grid-cols-2 gap-8 text-center lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-8 text-center sm:grid-cols-3">
             {stats.map((s) => (
               <div key={s.label}>
                 <p className="text-[clamp(38px,4.6vw,54px)] leading-none" style={{ fontFamily: "var(--font-heading)" }}>
@@ -914,7 +874,7 @@ export default async function Home() {
               Your path from stuck to job-ready.
             </h2>
           </div>
-          <ol className="reveal-stagger in grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <ol className="reveal-stagger in grid gap-6 md:grid-cols-3">
             {steps.map((s) => (
               <li key={s.n} className="rounded-[18px] border border-[var(--color-line)] bg-white p-7 card-lift">
                 <span className="mb-5 block text-[40px] leading-none text-brand-gradient" style={{ fontFamily: "var(--font-heading)" }}>
@@ -1142,7 +1102,7 @@ export default async function Home() {
             </p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {pricing.map((p) => (
               <article
                 key={p.name}
@@ -1249,7 +1209,7 @@ export default async function Home() {
             </ul>
           </div>
 
-          <EnquiryForm />
+          <EnquiryForm formName="Homepage enquiry form" />
         </div>
       </section>
     </>

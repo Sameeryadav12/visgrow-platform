@@ -67,55 +67,7 @@ export const Enquiries: CollectionConfig = {
       },
     ],
 
-    afterChange: [
-      async ({ doc, previousDoc, req, operation }) => {
-        if (operation !== "update") return;
-        if (previousDoc?.status === doc.status) return;
-        if (doc.status !== "enrolled") return;
-
-        // Only the Accelerator has a program area to enrol into.
-        const program = doc.program as { slug?: string } | number | null;
-        const slug = typeof program === "object" ? program?.slug : undefined;
-        const looksLikeAccelerator =
-          slug === "14-day-accelerator" ||
-          /accelerator/i.test(doc.enquiryType ?? "");
-
-        if (!looksLikeAccelerator) return;
-
-        try {
-          // Never create a duplicate — they may have enrolled before.
-          const existing = await req.payload.find({
-            collection: "students",
-            where: { email: { equals: doc.email } },
-            limit: 1,
-            depth: 0,
-          });
-          if (existing.totalDocs > 0) return;
-
-          await req.payload.create({
-            collection: "students",
-            data: {
-              name: doc.name,
-              email: doc.email,
-              startDate: new Date().toISOString(),
-              status: "active",
-              enquiry: doc.id,
-              notes: "Created automatically when this lead was marked Enrolled.",
-            },
-          });
-
-          req.payload.logger.info(
-            `[visgrow] Enrolled ${doc.email} into the Accelerator automatically.`,
-          );
-        } catch (err) {
-          // Never fail the status change over this — he can still add them by hand.
-          req.payload.logger.error(
-            { err },
-            `[visgrow] Could not auto-create a student for ${doc.email}`,
-          );
-        }
-      },
-    ],
+    // No automatic enrolment: the team manages customers in Zoho.
   },
 
   fields: [

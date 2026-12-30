@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import EnquirySuccess from "@/components/EnquirySuccess";
+import { EMAIL_RE, postEnquiry } from "@/lib/enquiry-client";
 
 const fieldBase =
   "w-full rounded-[10px] border-[1.5px] border-[var(--color-line)] bg-white px-3.5 py-3 text-[14px] text-[var(--color-ink)] outline-none transition-colors focus:border-brand-purple";
@@ -10,19 +12,25 @@ export default function PartnerEnquiryForm({
   interests,
   messageLabel = "Tell us about your team",
   messagePlaceholder = "Team size, roles, and what you'd like to see change…",
+  formName,
 }: {
   audience: "Employer" | "Education Partner";
   interests: string[];
   messageLabel?: string;
   messagePlaceholder?: string;
+  /** Which form this is, so the team can see where a lead came from. */
+  formName?: string;
 }) {
   const [status, setStatus] = useState<"idle" | "submitting" | "done" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const startedAt = useRef(Date.now());
+  const sending = useRef(false);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
+    if (sending.current) return;
+    const data = new FormData(e.currentTarget);
 
     const name = String(data.get("name") ?? "").trim();
     const organisation = String(data.get("organisation") ?? "").trim();
@@ -32,50 +40,38 @@ export default function PartnerEnquiryForm({
     const next: Record<string, string> = {};
     if (!name) next.name = "Enter your name";
     if (!organisation) next.organisation = "Enter your organisation";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Enter a valid work email";
+    if (!EMAIL_RE.test(email)) next.email = "Enter a valid work email";
     if (!interest) next.interest = "Choose what you're interested in";
     setErrors(next);
     if (Object.keys(next).length) return;
 
+    sending.current = true;
     setStatus("submitting");
-    try {
-      const res = await fetch("/api/enquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          organisation,
-          email,
-          phone: String(data.get("phone") ?? ""),
-          audience: audience === "Employer" ? "employer" : "education",
-          enquiryType: interest,
-          message: String(data.get("message") ?? ""),
-          consent: true,
-          source: typeof window !== "undefined" ? window.location.pathname : "",
-        }),
-      });
-      if (!res.ok) throw new Error();
+    setErrorMsg("");
+    const result = await postEnquiry({
+      form: formName ?? `${audience} enquiry form`,
+      name,
+      organisation,
+      email,
+      phone: String(data.get("phone") ?? "").trim(),
+      audience: audience === "Employer" ? "employer" : "education",
+      service: interest,
+      message: String(data.get("message") ?? ""),
+      marketingConsent: data.get("marketing") === "on",
+      website: String(data.get("website") ?? ""),
+      startedAt: startedAt.current,
+    });
+
+    if (result.ok) {
       setStatus("done");
-      form.reset();
-    } catch {
+    } else {
+      setErrorMsg(result.error);
       setStatus("error");
+      sending.current = false;
     }
   };
 
-  if (status === "done") {
-    return (
-      <div className="rounded-[20px] bg-white p-9 text-center text-[var(--color-ink)] shadow-[0_20px_50px_rgba(105,24,220,0.15)]">
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand-gradient text-[24px] text-white" aria-hidden="true">
-          ✓
-        </div>
-        <h3 className="mb-3 text-[25px] text-[var(--color-ink)]">Thanks — we&apos;ll be in touch.</h3>
-        <p className="mx-auto max-w-[420px] text-[14.5px] leading-relaxed text-brand-sub">
-          Mustafa will come back to you within one business day to talk through
-          what your team actually needs — no pitch deck, just a conversation.
-        </p>
-      </div>
-    );
-  }
+  if (status === "done") return <EnquirySuccess />;
 
   return (
     <form
@@ -83,6 +79,14 @@ export default function PartnerEnquiryForm({
       noValidate
       className="rounded-[20px] bg-white p-8 text-[var(--color-ink)] shadow-[0_20px_50px_rgba(105,24,220,0.15)] lg:p-9"
     >
+      {/* Spam trap: invisible to people, tempting to bots. */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", height: 0, overflow: "hidden" }}>
+        <label>
+          Website
+          <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="pe-name" className="mb-1.5 block text-[13px] font-bold">Your name</label>
@@ -131,14 +135,34 @@ export default function PartnerEnquiryForm({
           id="pe-msg"
           name="message"
           rows={4}
+          maxLength={4000}
           className={`${fieldBase} resize-y`}
           placeholder={messagePlaceholder}
         />
       </div>
 
+      <label className="mt-5 flex cursor-pointer items-start gap-3 py-1 text-[13.5px] leading-relaxed text-brand-sub">
+        <input
+          type="checkbox"
+          name="marketing"
+          className="mt-px h-[22px] w-[22px] shrink-0 cursor-pointer accent-[var(--color-purple)]"
+        />
+        <span>
+          Keep me in the loop with career tips, upcoming workshops and opportunities from Visgrow{" "}
+          <span className="font-medium">(optional)</span>.
+        </span>
+      </label>
+      <p className="mt-2 text-[12px] leading-relaxed text-brand-sub">
+        By sending this you agree we may contact you about your enquiry. See our{" "}
+        <a href="/privacy-policy" className="font-semibold text-brand-purple underline underline-offset-2">
+          Privacy Policy
+        </a>
+        .
+      </p>
+
       {status === "error" && (
-        <p className="mt-4 rounded-[10px] bg-[#fff5f7] p-3.5 text-[13px] font-semibold text-brand-pink">
-          Something went wrong. Try again, or email admin@visgrow.com.au directly.
+        <p role="alert" className="mt-4 rounded-[10px] bg-[#fff5f7] p-3.5 text-[13px] font-semibold text-brand-pink">
+          {errorMsg}
         </p>
       )}
 
@@ -151,7 +175,7 @@ export default function PartnerEnquiryForm({
       </button>
 
       <p className="mt-3.5 text-center text-[12px] text-brand-sub">
-        We reply within one business day. No obligation.
+        We aim to reply within 24 hours. No obligation.
       </p>
     </form>
   );

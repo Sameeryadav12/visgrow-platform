@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { EMAIL_RE, postEnquiry } from "@/lib/enquiry-client";
 import { masterclassChapters as fallbackChapters } from "@/lib/site-config";
 
 const STORAGE_KEY = "visgrow:masterclass-unlocked";
@@ -64,43 +65,47 @@ export default function MasterclassGate({
     setReady(true);
   }, []);
 
+  const startedAt = useRef(Date.now());
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submitting) return; // ignore a second tap while the first is sending
     const data = new FormData(e.currentTarget);
     const firstName = String(data.get("firstName") ?? "").trim();
+    const lastName = String(data.get("lastName") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
 
     if (!firstName) return setError("Enter your first name");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-      return setError("Enter a valid email address");
+    if (!EMAIL_RE.test(email)) return setError("Enter a valid email address");
 
     setError("");
     setSubmitting(true);
 
-    // Unlock immediately — the visitor never waits on the network.
+    const result = await postEnquiry({
+      form: "Free Masterclass",
+      firstName,
+      lastName,
+      email,
+      audience: "student",
+      service: "Free Masterclass",
+      message: "Registered to watch the free masterclass.",
+      marketingConsent: data.get("marketing") === "on",
+      website: String(data.get("website") ?? ""),
+      startedAt: startedAt.current,
+    });
+
+    if (!result.ok) {
+      setError(result.error);
+      setSubmitting(false);
+      return;
+    }
+
     try {
       localStorage.setItem(STORAGE_KEY, "1");
     } catch {
       /* ignore */
     }
     setUnlocked(true);
-
-    // Record the signup in the background.
-    fetch("/api/enquiry", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: firstName,
-        email,
-        audience: "student",
-        enquiryType: "Free Masterclass",
-        message: "Signed up to watch the free masterclass.",
-        consent: true,
-        source: "/masterclass",
-      }),
-    }).catch(() => {
-      /* the visitor already has access; nothing to surface */
-    });
   };
 
   if (!ready) {
@@ -129,24 +134,42 @@ export default function MasterclassGate({
           Tell us where to send it, and it starts playing.
         </h2>
         <p className="mb-7 text-[14.5px] leading-[1.65] text-brand-sub">
-          Two details, nothing else. The video unlocks on this page
-          straight away — we&apos;ll also email you the link so you can pick it
-          up later.
+          Pop in your details and the video plays right here on this page.
+          You can come back to it whenever you like.
         </p>
 
         <form onSubmit={handleSubmit} noValidate>
-          <div className="mb-4">
-            <label htmlFor="mc-first" className="mb-1.5 block text-[13px] font-bold text-[var(--color-ink)]">
-              First name
+          <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", height: 0, overflow: "hidden" }}>
+            <label>
+              Website
+              <input name="website" tabIndex={-1} autoComplete="off" />
             </label>
-            <input
-              id="mc-first"
-              name="firstName"
-              autoComplete="given-name"
-              className="w-full rounded-[10px] border-[1.5px] border-[var(--color-line)] px-3.5 py-3 text-[14px] text-[var(--color-ink)] outline-none transition-colors focus:border-brand-purple"
-            />
           </div>
-          <div className="mb-5">
+          <div className="mb-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="mc-first" className="mb-1.5 block text-[13px] font-bold text-[var(--color-ink)]">
+                First name
+              </label>
+              <input
+                id="mc-first"
+                name="firstName"
+                autoComplete="given-name"
+                className="w-full rounded-[10px] border-[1.5px] border-[var(--color-line)] px-3.5 py-3 text-[14px] text-[var(--color-ink)] outline-none transition-colors focus:border-brand-purple"
+              />
+            </div>
+            <div>
+              <label htmlFor="mc-last" className="mb-1.5 block text-[13px] font-bold text-[var(--color-ink)]">
+                Last name <span className="font-medium text-brand-sub">(optional)</span>
+              </label>
+              <input
+                id="mc-last"
+                name="lastName"
+                autoComplete="family-name"
+                className="w-full rounded-[10px] border-[1.5px] border-[var(--color-line)] px-3.5 py-3 text-[14px] text-[var(--color-ink)] outline-none transition-colors focus:border-brand-purple"
+              />
+            </div>
+          </div>
+          <div className="mb-4">
             <label htmlFor="mc-email" className="mb-1.5 block text-[13px] font-bold text-[var(--color-ink)]">
               Email
             </label>
@@ -158,6 +181,14 @@ export default function MasterclassGate({
               className="w-full rounded-[10px] border-[1.5px] border-[var(--color-line)] px-3.5 py-3 text-[14px] text-[var(--color-ink)] outline-none transition-colors focus:border-brand-purple"
             />
           </div>
+          <label className="mb-5 flex cursor-pointer items-start gap-3 text-[13px] leading-relaxed text-brand-sub">
+            <input
+              type="checkbox"
+              name="marketing"
+              className="mt-px h-[20px] w-[20px] shrink-0 cursor-pointer accent-[var(--color-purple)]"
+            />
+            <span>Keep me in the loop with career tips, upcoming workshops and opportunities from Visgrow.</span>
+          </label>
 
           {error && (
             <p className="mb-4 text-[12.5px] font-semibold text-brand-pink">{error}</p>
@@ -168,11 +199,11 @@ export default function MasterclassGate({
             disabled={submitting}
             className="w-full rounded-[10px] bg-brand-gradient py-4 text-[15px] font-extrabold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
           >
-            Watch the masterclass now →
+            {submitting ? "One moment…" : "Watch the masterclass now →"}
           </button>
 
           <p className="mt-3.5 text-center text-[12px] text-brand-sub">
-            No payment, no obligation, unsubscribe any time.
+            No payment, no obligation. See our <a href="/privacy-policy" className="font-semibold text-brand-purple underline underline-offset-2">Privacy Policy</a>.
           </p>
         </form>
       </div>

@@ -14,7 +14,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="4 November 2026"
+      updated="28 December 2026"
       intro="How we collect, use, store and protect your personal information, and how to access, correct or delete it."
       pending={[]}
       sections={privacySections}

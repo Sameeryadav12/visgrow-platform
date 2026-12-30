@@ -16,6 +16,7 @@ export const AcademyModules: CollectionConfig = {
   slug: "academy-modules",
   labels: { singular: "Academy module", plural: "Academy modules" },
   admin: {
+    hidden: true,
     group: "2 · Customer work",
     useAsTitle: "title",
     defaultColumns: ["number", "title", "group", "published"],

@@ -14,9 +14,7 @@ export type PromoKey =
   | "auto"
   | "gap"
   | "coaching"
-  | "accelerator"
   | "internship"
-  | "short-courses"
   | "workshop"
   | "employers"
   | "education"
@@ -38,7 +36,7 @@ export const PROMOS: Record<Exclude<PromoKey, "auto" | "none">, Promo> = {
     label: "Career Strategy & Gap Analysis (students)",
     heading: "Rather have someone look at yours?",
     text: "Reading about it helps. Having someone read your actual resume and tell you what's wrong with it is faster, and we'll tell you honestly if you don't need us.",
-    primary: { label: "Book a Gap Analysis", href: "/students-graduates/career-strategy-gap-analysis" },
+    primary: { label: "Enquire about a Gap Analysis", href: "/students-graduates/career-strategy-gap-analysis" },
     secondary: { label: "Watch the free masterclass", href: "/masterclass" },
   },
   coaching: {
@@ -48,26 +46,12 @@ export const PROMOS: Record<Exclude<PromoKey, "auto" | "none">, Promo> = {
     primary: { label: "See Ongoing Career Coaching", href: "/students-graduates/career-coaching" },
     secondary: { label: "Take the free scorecard", href: "/scorecard" },
   },
-  accelerator: {
-    label: "14-Day Career Accelerator (students)",
-    heading: "Want a structured two weeks?",
-    text: "One focused job a day for fourteen days, so your resume, profile and interview answers actually get done.",
-    primary: { label: "See the 14-Day Accelerator", href: "/students-graduates/14-day-accelerator" },
-    secondary: { label: "Take the free scorecard", href: "/scorecard" },
-  },
   internship: {
     label: "Visgrow-Hosted Internship (students)",
     heading: "Need Australian experience on your resume?",
-    text: "Real projects, real deadlines and a genuine reference at the end.",
+    text: "Supervised professional projects, honest feedback and a reference at the end.",
     primary: { label: "See the Hosted Internship", href: "/students-graduates/hosted-internships" },
     secondary: { label: "Talk to us first", href: "/contact" },
-  },
-  "short-courses": {
-    label: "Online Short Courses (students)",
-    heading: "Fix one skill, fast.",
-    text: "Short online courses with a task, a quiz and a certificate. Pick the one that is holding you back.",
-    primary: { label: "Browse the short courses", href: "/catalogue" },
-    secondary: { label: "Take the free scorecard", href: "/scorecard" },
   },
   workshop: {
     label: "Book a workshop (teams and groups)",
@@ -93,7 +77,7 @@ export const PROMOS: Record<Exclude<PromoKey, "auto" | "none">, Promo> = {
   masterclass: {
     label: "Free masterclass",
     heading: "Start with the free masterclass.",
-    text: "The mistakes that get most applications filtered out before a human reads them. No sign-up needed to start.",
+    text: "The mistakes that get most applications filtered out before a human reads them. Free to watch.",
     primary: { label: "Watch the free masterclass", href: "/masterclass" },
     secondary: { label: "Take the free scorecard", href: "/scorecard" },
   },
@@ -107,7 +91,7 @@ export const PROMOS: Record<Exclude<PromoKey, "auto" | "none">, Promo> = {
   contact: {
     label: "Just get in touch",
     heading: "Want to talk it through?",
-    text: "Tell us where you're stuck. A real person will come back to you within one business day.",
+    text: "Tell us where you're stuck. A real person will come back to you within 24 hours.",
     primary: { label: "Contact us", href: "/contact" },
   },
 };

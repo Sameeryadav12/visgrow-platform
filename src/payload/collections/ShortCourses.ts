@@ -26,6 +26,7 @@ export const ShortCourses: CollectionConfig = {
   slug: "short-courses",
   labels: { singular: "Short course", plural: "Short courses" },
   admin: {
+    hidden: true,
     group: "3 · Website words",
     useAsTitle: "title",
     defaultColumns: ["title", "price", "isFree", "published"],

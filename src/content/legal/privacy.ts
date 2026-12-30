@@ -1,8 +1,8 @@
 import type { LegalSection } from "@/components/LegalPage";
 
 /**
- * Source: Mustafa's approved privacy document, dated 4 November 2026.
- * Wording is verbatim. Edit it only when Mustafa sends a new version.
+ * Source: Mustafa's approved privacy policy, dated 28 December 2026.
+ * Wording is verbatim. Edit only when Mustafa sends a new version.
  */
 export const privacySections: LegalSection[] = [
   {
@@ -14,7 +14,7 @@ export const privacySections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "We operate from Adelaide, South Australia, providing career coaching, internship-style learning programs, professional development, online training, workforce capability services and related services to individuals, employers and education providers."
+        "v": "We operate from Adelaide, South Australia, providing career coaching, internship-style learning programs, professional development, facilitator-led workshops (including live online delivery where appropriate), workforce capability services and related services to individuals, employers and education providers."
       },
       {
         "t": "p",
@@ -50,8 +50,8 @@ export const privacySections: LegalSection[] = [
         "v": "Depending on your interactions with Visgrow, this may include:"
       },
       {
-        "t": "h",
-        "v": "Personal and Contact Information"
+        "t": "p",
+        "v": "2.1 Personal and Contact Information"
       },
       {
         "t": "ul",
@@ -60,12 +60,12 @@ export const privacySections: LegalSection[] = [
           "Residential or postal address, where required.",
           "Date of birth or age, where relevant to program eligibility.",
           "Organisation, job title or professional affiliation.",
-          "Information submitted through enquiries, registrations, applications and contact forms."
+          "Information submitted through enquiries, applications, masterclass registrations, contact forms and website chat."
         ]
       },
       {
-        "t": "h",
-        "v": "Career, Education and Employment Information"
+        "t": "p",
+        "v": "2.2 Career, Education and Employment Information"
       },
       {
         "t": "ul",
@@ -78,8 +78,8 @@ export const privacySections: LegalSection[] = [
         ]
       },
       {
-        "t": "h",
-        "v": "Program and Internship Information"
+        "t": "p",
+        "v": "2.3 Program and Internship Information"
       },
       {
         "t": "p",
@@ -97,8 +97,8 @@ export const privacySections: LegalSection[] = [
         ]
       },
       {
-        "t": "h",
-        "v": "Payment and Transaction Information"
+        "t": "p",
+        "v": "2.4 Payment and Transaction Information"
       },
       {
         "t": "p",
@@ -116,19 +116,19 @@ export const privacySections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "Online payments are processed through third-party payment providers, including Stripe."
+        "v": "Payments are arranged directly with clients after we have discussed the service. Invoices and payment records may be managed through Zoho Books, and payments may be processed by third-party payment providers, including Stripe. Our public website does not accept payments."
       },
       {
         "t": "p",
         "v": "Visgrow does not intentionally collect or store complete payment card numbers or card security codes on its own systems."
       },
       {
-        "t": "h",
-        "v": "Website and Technical Information"
+        "t": "p",
+        "v": "2.5 Website and Technical Information"
       },
       {
         "t": "p",
-        "v": "When you visit our website or access our customer portal, we may collect:"
+        "v": "When you visit our website or use its interactive features, including live chat and visitor analytics, we may collect:"
       },
       {
         "t": "ul",
@@ -136,8 +136,8 @@ export const privacySections: LegalSection[] = [
           "IP address and approximate location derived from technical information.",
           "Browser type, device information and operating system.",
           "Website usage and page interactions.",
-          "Account registration and login activity.",
-          "Course access, learning progress and completion information.",
+          "Referring pages, pages visited, session activity and interactions with website features, including chat, where applicable.",
+          "Chat messages, contact details you choose to provide through chat, and information you submit through website forms.",
           "Technical information needed to maintain website security and functionality."
         ]
       }
@@ -188,11 +188,12 @@ export const privacySections: LegalSection[] = [
         "t": "ul",
         "v": [
           "Visit or interact with our website.",
+          "Use website chat or interact with visitor engagement tools, including Zoho SalesIQ.",
           "Submit a contact or enquiry form.",
-          "Register for an account or customer portal.",
-          "Purchase or enrol in a service or program.",
+          "Submit your name and email address to access the free masterclass, or choose to receive career-related news and updates.",
+          "Arrange a service, submit an application, enrol in an agreed program or make a payment after communicating with us.",
           "Participate in coaching sessions or consultations.",
-          "Complete career assessments, learning activities or project submissions.",
+          "Complete career assessments, including the free job-readiness scorecard, or provide learning activities or project submissions directly to us.",
           "Register for workshops, webinars or events.",
           "Communicate with us by email, telephone or other channels.",
           "Subscribe to newsletters or marketing communications."
@@ -226,13 +227,14 @@ export const privacySections: LegalSection[] = [
           "Assessing eligibility and suitability for programs.",
           "Delivering career coaching, consultations and professional development services.",
           "Administering internship-style learning programs and supervised activities.",
-          "Providing access to online courses, resources and customer portals.",
+          "Providing free website resources and career-readiness assessments, and supplying materials associated with agreed coaching, workshops or internship-style programs.",
+          "Recording separate marketing preferences and consent where you choose to receive future career advice or updates.",
           "Managing bookings, attendance, progress and completion records.",
           "Processing payments, issuing invoices and managing refunds.",
-          "Providing customer service and technical support.",
+          "Providing customer support, responding to website chat and managing enquiries and follow-up communications.",
           "Improving our services, website and customer experience.",
           "Maintaining business records and complying with applicable legal obligations.",
-          "Sending relevant service updates and marketing communications where permitted by law."
+          "Sending relevant service updates, and sending marketing communications where you have consented or where otherwise permitted by law."
         ]
       },
       {
@@ -258,7 +260,7 @@ export const privacySections: LegalSection[] = [
           "Technology, website hosting and database providers.",
           "Payment processing providers.",
           "Email delivery and communication services.",
-          "Customer management and administration platforms.",
+          "Customer relationship management, visitor analytics, website chat, accounting and administration platforms.",
           "Professional advisers, including accountants and legal advisers.",
           "Approved education, employer or industry partners where relevant to a program and where the disclosure is authorised or otherwise lawful.",
           "Government agencies, regulators or other authorities where disclosure is required or authorised by law."
@@ -279,7 +281,7 @@ export const privacySections: LegalSection[] = [
     "blocks": [
       {
         "t": "p",
-        "v": "Visgrow uses external technology services to operate its website, manage customer accounts, process transactions, deliver online learning and communicate with customers."
+        "v": "Visgrow uses external technology services to host its website, receive enquiries, manage leads and customer relationships, communicate with clients, manage invoicing and process payments arranged directly with clients."
       },
       {
         "t": "p",
@@ -287,15 +289,27 @@ export const privacySections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "Stripe — Payment processing, transaction management and refunds."
+        "v": "Zoho SalesIQ — Website visitor analytics, visitor engagement and live chat. It may collect technical and browsing information and information you provide during a chat."
       },
       {
         "t": "p",
-        "v": "Resend — Transactional email delivery, including welcome emails, account notifications and program communications."
+        "v": "Zoho Books — Issuing invoices, maintaining accounting and payment records and managing customer billing."
       },
       {
         "t": "p",
-        "v": "Website hosting and customer portal providers — Website hosting, application infrastructure, account management and data storage."
+        "v": "Zoho CRM — Receiving and managing enquiries, lead information and communication records, including enquiries forwarded through an email parser."
+      },
+      {
+        "t": "p",
+        "v": "Stripe — Processing payments arranged separately from the website, transaction management and refunds."
+      },
+      {
+        "t": "p",
+        "v": "Resend or other email delivery providers — Delivering website enquiry notifications to Visgrow and supporting internal business communications where applicable."
+      },
+      {
+        "t": "p",
+        "v": "Website hosting and infrastructure providers — Website hosting, security, application infrastructure and data storage."
       },
       {
         "t": "p",
@@ -307,7 +321,7 @@ export const privacySections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "Overseas locations: Details of overseas recipient countries will be identified and maintained where required by law, following confirmation of the service providers and processing arrangements used by Visgrow."
+        "v": "Where it is practicable and required, we will identify the countries in which overseas recipients are likely to process personal information. If you would like further information about the processing locations of our service providers, please contact us."
       },
       {
         "t": "p",
@@ -341,7 +355,7 @@ export const privacySections: LegalSection[] = [
     "blocks": [
       {
         "t": "p",
-        "v": "Our website may use cookies, browser storage and similar technologies to support essential website functions."
+        "v": "Our website may use cookies, browser storage, analytics and similar technologies to support website functionality, understand website use and enable live chat."
       },
       {
         "t": "p",
@@ -350,12 +364,11 @@ export const privacySections: LegalSection[] = [
       {
         "t": "ul",
         "v": [
-          "Maintaining secure customer login sessions.",
           "Remembering website preferences.",
-          "Supporting customer portal functionality.",
-          "Recording course access and learning progress.",
+          "Supporting the Zoho SalesIQ live chat and visitor engagement features.",
+          "Understanding website visits, referring pages, page interactions and session activity.",
           "Maintaining website security and performance.",
-          "Understanding website usage where analytics technologies are enabled."
+          "Improving the website, understanding how visitors find us and assisting visitors who contact us through website chat."
         ]
       },
       {
@@ -364,7 +377,7 @@ export const privacySections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "You may manage certain cookies through your browser settings. Disabling essential cookies may affect website or customer portal functionality."
+        "v": "You may manage or block certain cookies through your browser settings. Disabling cookies may affect website features, including live chat."
       }
     ]
   },
@@ -373,7 +386,7 @@ export const privacySections: LegalSection[] = [
     "blocks": [
       {
         "t": "p",
-        "v": "We may send communications about our services, programs, workshops, events and other relevant opportunities where you have consented or where otherwise permitted by law."
+        "v": "We may send communications about our services, career advice, workshops, events and other relevant opportunities where you have consented or where otherwise permitted by law. Providing an email address to access the masterclass does not by itself subscribe you to marketing communications; you may separately choose to receive these communications."
       },
       {
         "t": "p",
@@ -385,7 +398,7 @@ export const privacySections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "Unsubscribing from marketing communications does not prevent us from sending essential service-related emails, including payment confirmations, booking notifications, account information and program updates."
+        "v": "Unsubscribing from marketing communications does not prevent us from contacting you about an enquiry you have made or sending essential service-related communications, including invoices, payment confirmations, appointment arrangements and program updates."
       },
       {
         "t": "p",
@@ -447,7 +460,7 @@ export const privacySections: LegalSection[] = [
           "Client and program records: Retained for the period reasonably necessary to administer services, manage contractual obligations and address potential disputes.",
           "Financial and transaction records: Retained for applicable statutory record-keeping periods.",
           "Marketing information: Retained while communications remain authorised, subject to applicable requirements.",
-          "Customer portal records: Retained as reasonably necessary for program delivery, account administration and legal obligations."
+          "Website chat and visitor engagement records: retained for as long as reasonably necessary to manage enquiries, support customers, improve the website and meet applicable obligations."
         ]
       },
       {
@@ -507,7 +520,7 @@ export const privacySections: LegalSection[] = [
     "blocks": [
       {
         "t": "p",
-        "v": "Visgrow may use digital tools to administer online learning, monitor course progress and provide career-readiness assessments or feedback."
+        "v": "Visgrow may use digital tools to provide career-readiness assessments or feedback, including the free website scorecard. The scorecard provides guidance based on responses to its questions; it does not determine eligibility for services or predict employment outcomes."
       },
       {
         "t": "p",
@@ -528,7 +541,7 @@ export const privacySections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "However, personal identification may be required to process payments, establish customer accounts, deliver personalised services, administer programs or meet legal obligations."
+        "v": "However, personal identification may be required to respond to enquiries, assess program suitability, arrange payments, deliver personalised services, administer programs or meet legal obligations."
       }
     ]
   },
@@ -617,6 +630,10 @@ export const privacySections: LegalSection[] = [
       {
         "t": "p",
         "v": "Email: admin@visgrow.com.au\nTelephone: 1300 891 365"
+      },
+      {
+        "t": "p",
+        "v": "Last updated: 28 December 2026"
       }
     ]
   }
