@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import "../globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import AudiencePopup from "@/components/AudiencePopup";
 import BackToTop from "@/components/BackToTop";
 import ScrollReveal from "@/components/ScrollReveal";
-import StickyCta from "@/components/StickyCta";
 import PublicChrome from "@/components/PublicChrome";
+import HydrationGuard from "@/components/HydrationGuard";
 import { getNavigation, getSiteSettings } from "@/lib/cms";
 
 const bebas = localFont({
@@ -54,6 +54,15 @@ export default async function RootLayout({
       className={`${bebas.variable} ${raleway.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        {/* Until the page's scripts are running, ignore form submits so a fast
+            tap can't send typed details into the address bar. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "document.addEventListener('submit',function(e){if(!window.__ready){e.preventDefault();}},true);",
+          }}
+        />
+        <HydrationGuard />
         {/* Keyboard users would otherwise tab through the entire menu on
             every single page before reaching the content. */}
         <a href="#main" className="skip-link">
@@ -73,18 +82,24 @@ export default async function RootLayout({
         </main>
         <PublicChrome>
           <Footer />
-          <AudiencePopup
-            enabled={settings?.audiencePopupEnabled ?? true}
-            heading={settings?.audiencePopupHeading ?? undefined}
-            subheading={settings?.audiencePopupSubheading ?? undefined}
-          />
-          <StickyCta
-            enabled={settings?.stickyCtaEnabled ?? true}
-            text={settings?.stickyCtaText ?? undefined}
-          />
         </PublicChrome>
         <BackToTop />
         <ScrollReveal />
+
+        {/* Zoho SalesIQ: visitor tracking and live chat. Loaded once, on every
+            public page (this layout is not used by /admin). The chat bubble
+            sits bottom-right, which is why the old "Which one are you?" popup
+            and the sticky bottom bar were removed: they used the same corner.
+            Chat settings are managed inside Zoho. */}
+        <Script id="zoho-salesiq-init" strategy="afterInteractive">
+          {"window.$zoho=window.$zoho || {};$zoho.salesiq=$zoho.salesiq||{ready:function(){}}"}
+        </Script>
+        <Script
+          id="zsiqscript"
+          src="https://salesiq.zohopublic.com/widget?wc=siq6ea7c13e455d05166fb784855b9f93ca11659766f52b51b684228efc705a312c"
+          strategy="afterInteractive"
+          defer
+        />
       </body>
     </html>
   );

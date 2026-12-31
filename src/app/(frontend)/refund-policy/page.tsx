@@ -14,7 +14,7 @@ export default function RefundPage() {
   return (
     <LegalPage
       title="Refund, Cancellation & Money-Back Guarantee Policy"
-      updated="4 November 2026"
+      updated="28 December 2026"
       intro="When refunds and cancellations apply, and how our seven-day money-back guarantee works."
       pending={[]}
       sections={refundSections}

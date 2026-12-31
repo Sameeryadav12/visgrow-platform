@@ -6,15 +6,6 @@
  */
 export const MASTERCLASS_YOUTUBE_ID = "";
 
-/**
- * A manual "stop selling the Accelerator" switch. Leave it false.
- *
- * The Accelerator opens for sale by itself the moment all 14 days are
- * published with a video (see getReadyDayCount), and shows "Coming soon"
- * until then. Set this to true only to pause sales even when it is ready.
- */
-export const ACCELERATOR_COMING_SOON = false;
-
 export const contact = {
   phone: "1300 891 365",
   phoneHref: "tel:1300891365",

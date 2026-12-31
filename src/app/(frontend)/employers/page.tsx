@@ -478,6 +478,7 @@ export default async function EmployersPage() {
           </div>
 
           <PartnerEnquiryForm
+            formName="Employers enquiry form"
             audience="Employer"
             interests={[
               "Workforce Capability Development",

@@ -1,5 +1,4 @@
 import type { CollectionConfig } from "payload";
-import { sendPortalWelcome } from "@/lib/email";
 
 /**
  * A paying customer, and their account for the portal.
@@ -20,6 +19,7 @@ export const Students: CollectionConfig = {
   slug: "students",
   labels: { singular: "Customer", plural: "Customers" },
   admin: {
+    hidden: true,
     group: "1 · People",
     useAsTitle: "name",
     defaultColumns: ["name", "email", "programs", "status", "lastSeen"],
@@ -78,21 +78,7 @@ export const Students: CollectionConfig = {
       },
     ],
 
-    afterChange: [
-      async ({ doc, operation, req }) => {
-        // Only on create, so it can never fire twice for the same person.
-        if (operation !== "create") return doc;
-        if (doc.sendWelcome === false) return doc;
-        if (doc.status === "revoked") return doc;
-
-        // Awaited so a failure is visible in the log, but sendPortalWelcome
-        // swallows its own errors — a bounced welcome must never stop the
-        // customer record being saved.
-        await sendPortalWelcome({ name: doc.name, email: doc.email });
-        req.payload.logger.info(`[visgrow] Portal welcome sent to ${doc.email}`);
-        return doc;
-      },
-    ],
+    // The website sends customers no email. (Portal welcome email removed.)
   },
 
   fields: [

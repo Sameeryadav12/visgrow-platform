@@ -13,6 +13,7 @@ export const Lessons: CollectionConfig = {
   slug: "lessons",
   labels: { singular: "Day", plural: "Program days" },
   admin: {
+    hidden: true,
     group: "2 · Customer work",
     useAsTitle: "title",
     defaultColumns: ["day", "title", "published", "durationMinutes"],

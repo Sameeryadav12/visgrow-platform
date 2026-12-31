@@ -18,7 +18,6 @@ export const mainNav: NavItem[] = [
       { label: "Overview", href: "/#overview" },
       { label: "Career Strategy & Gap Analysis", href: "/students-graduates/career-strategy-gap-analysis" },
       { label: "Career Coaching", href: "/students-graduates/career-coaching" },
-      { label: "14-Day Career Accelerator", href: "/students-graduates/14-day-accelerator" },
       { label: "Visgrow-Hosted Internships", href: "/students-graduates/hosted-internships" },
       { label: "Pricing", href: "/#pricing" },
       { label: "Success Stories & Testimonials", href: "/#success-stories" },
@@ -52,7 +51,6 @@ export const mainNav: NavItem[] = [
     href: "/academy",
     children: [
       { label: "Overview", href: "/academy" },
-      { label: "Online Short Course Catalogue", href: "/catalogue" },
       { label: "Skills Development", href: "/academy/skills-development" },
       { label: "Workshop Packages & Pricing", href: "/academy#pricing" },
       { label: "Book a Workshop", href: "/academy#book" },
@@ -68,7 +66,6 @@ export const mainNav: NavItem[] = [
       { label: "Education Partner Resources", href: "/resources?for=education-partners" },
     ],
   },
-  { label: "Short Courses", href: "/catalogue" },
   { label: "About", href: "/about" },
 ];
 

@@ -26,8 +26,8 @@ const faqs = [
     a: "Mustafa Kadir and the Visgrow team. It's delivered by people who've worked in industry and done the hiring, not by presenters reading someone else's material.",
   },
   {
-    q: "Is this the same as the 14-Day Career Accelerator?",
-    a: "They share the same framework. The Accelerator is the individual version for students and graduates, run as a personal 14-day sprint. Skills Development is the group version, delivered to cohorts and teams.",
+    q: "How do we get started?",
+    a: "Send us an enquiry or give us a call. We'll talk through your cohort or team, what you want to change, and put together a program to suit. Sending an enquiry isn't a booking or a commitment.",
   },
 ];
 
@@ -299,10 +299,10 @@ export default async function SkillsDevelopmentPage() {
               Book a workshop
             </Link>
             <Link
-              href="/students-graduates/14-day-accelerator"
+              href="/students-graduates/career-coaching"
               className="rounded-xl border-2 border-white/60 px-9 py-4 text-[15px] font-extrabold text-white transition-all hover:-translate-y-1 hover:bg-white/15"
             >
-              Looking for the individual version?
+              Looking for individual coaching?
             </Link>
           </div>
         </div>

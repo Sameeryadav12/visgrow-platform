@@ -12,6 +12,7 @@ export const CourseFiles: CollectionConfig = {
   slug: "course-files",
   labels: { singular: "Course document", plural: "Course documents" },
   admin: {
+    hidden: true,
     group: "2 · Customer work",
     useAsTitle: "title",
     defaultColumns: ["title", "filename", "createdAt"],

@@ -33,19 +33,19 @@ const pains = [
 const benefits = [
   {
     title: "Hosted by Visgrow — never outsourced",
-    body: "We don't hand you to a stranger company and hope it works out. Your placement is run and supervised by us, start to finish, so the quality is ours to answer for.",
+    body: "We don't hand you to a stranger company and hope it works out. Your program is run and supervised by us, start to finish, so the quality is ours to answer for.",
   },
   {
-    title: "Real client-facing work",
-    body: "Actual deliverables for actual organisations. Not shadowing, not busywork, not making coffee while someone else does the job.",
+    title: "Professional project work",
+    body: "Simulated professional projects built around real workplace tasks, with deadlines and feedback. Not shadowing and not busywork. Where appropriate, external placements or live commercial projects may also be available, but they are not guaranteed.",
   },
   {
-    title: "Coaching runs alongside it",
-    body: "You're building your resume and your professional skills at the same time as the experience — so you finish ready, not just experienced.",
+    title: "Career development runs alongside it",
+    body: "You're building your resume and your professional skills at the same time as the practical experience, so you finish ready, not just experienced.",
   },
   {
     title: "A reference that carries weight",
-    body: "You leave with someone credible who can speak to your work, plus a portfolio piece and a real story for your next interview.",
+    body: "You leave with someone credible who can speak to your work, plus completed project work and a real story for your next interview.",
   },
 ];
 
@@ -58,8 +58,8 @@ const consequences = [
 const steps = [
   {
     n: "01",
-    title: "Apply & match",
-    body: "We match you to a placement based on your field, your goals and your availability — not whoever happens to have a desk free.",
+    title: "Register your interest",
+    body: "Tell us about yourself and how to reach you. We call you to talk through your goals and assess suitability, then send the application form and supporting information.",
   },
   {
     n: "02",
@@ -68,13 +68,13 @@ const steps = [
   },
   {
     n: "03",
-    title: "Do real work, supervised",
-    body: "Real projects with real deadlines and real feedback, with someone accountable for your development the whole way through.",
+    title: "Practical projects, supervised",
+    body: "Professional projects with real deadlines and honest feedback, with someone accountable for your development the whole way through.",
   },
   {
     n: "04",
     title: "Finish with proof",
-    body: "A completed piece of work, a genuine reference, and an answer to \"tell me about your experience\" that isn't apologetic.",
+    body: "Completed project work, a reference from us, and an answer to \"tell me about your experience\" that isn't apologetic.",
   },
 ];
 
@@ -95,23 +95,27 @@ const testimonials = [
 
 const faqs = [
   {
-    q: "Are these real internships or observation placements?",
-    a: "Real work. You'll be given actual client-facing deliverables with deadlines and feedback. If a placement can't offer genuine work, we don't run it.",
+    q: "Is this real work or just shadowing?",
+    a: "Hands-on, not shadowing. Our programs are built around simulated professional projects, supervised practical learning and career development, so you do the work rather than watch someone else do it. External placements or live commercial projects may be available where appropriate, but they are not guaranteed.",
+  },
+  {
+    q: "How do I apply?",
+    a: "Register your interest using the enquiry form. We'll call you to discuss your objectives and assess whether the program is right for you, then send the application form and supporting information. Registering your interest isn't an application or an acceptance.",
   },
   {
     q: "Do you place me with an outside company?",
-    a: "No. Visgrow-Hosted Internships are hosted and supervised by us directly. We're not a middleman passing you to a third party — that's the whole point of the model, and it's why we can stand behind the experience.",
+    a: "Our programs are hosted and supervised by Visgrow directly. We're not a middleman passing you to a third party, which is why we can stand behind the experience. Where suitable, an external placement may be possible, but we never promise one.",
   },
   {
     q: "Is the internship paid?",
-    a: "No — and we'd rather say that plainly than let you find out later. This is a paid-for learning placement, not a job: you pay a program fee, and in return you get supervised client-facing work, coaching alongside it, and a reference at the end. That's the opposite of an unpaid trial, where you work for free and get nothing you can use. If what you need right now is income rather than experience, tell us and we'll say so.",
+    a: "No, and we'd rather say that plainly than let you find out later. This is a paid-for learning and career development program, not a job: you pay a program fee, and in return you get supervised project work, career coaching alongside it, and a reference at the end. If what you need right now is income rather than experience, tell us and we'll say so.",
   },
   {
     q: "Do I need coaching before an internship?",
-    a: "We strongly recommend it, and coaching is included. Experience only converts into an offer if you can articulate it — the internship gives you the story, the coaching teaches you to tell it.",
+    a: "We strongly recommend it, and career coaching is included. Experience only converts into an offer if you can articulate it. The program gives you the story, the coaching teaches you to tell it.",
   },
   {
-    q: "How long does a placement run?",
+    q: "How long does the program run?",
     a: "It depends on your field and availability. We'll set the length and scope with you at the start so there are no surprises on either side.",
   },
 ];
@@ -142,13 +146,13 @@ export default async function HostedInternshipsPage() {
               </span>
 
               <h1 className="mb-6 text-[clamp(32px,4.8vw,56px)] leading-[1.02]">
-                {t(copy?.hero?.heading, "Real local experience — hosted by us, not outsourced to a stranger.")}
+                {t(copy?.hero?.heading, "Practical experience, hosted and supervised by Visgrow.")}
               </h1>
 
               <p className="mb-9 max-w-[540px] text-[16.5px] leading-[1.65] text-white/90">
-                Not a course. Not a certificate. An actual internship with real
-                projects, supervised by Visgrow, so you finish holding proof —
-                not another piece of paper.
+                Not just a course or a certificate. Supervised practical learning
+                through professional projects, with career development built in,
+                so you finish holding proof of what you can do.
               </p>
 
               {/* The hero's first action was an anchor scroll, and the price
@@ -160,7 +164,7 @@ export default async function HostedInternshipsPage() {
                   href="/get-started?program=internship"
                   className="rounded-xl bg-white px-8 py-4 text-[15px] font-extrabold text-brand-purple shadow-[0_14px_32px_rgba(0,0,0,0.22)] transition-transform hover:-translate-y-1"
                 >
-                  Apply for an Internship
+                  Register Your Interest
                 </Link>
                 <Link
                   href="#whats-different"
@@ -175,8 +179,8 @@ export default async function HostedInternshipsPage() {
                   <strong className="text-[17px] font-extrabold text-white">
                     {price}
                   </strong>{" "}
-                  — placement, supervision and career coaching included.
-                  Payment plans available.
+                  — program, supervision and career coaching included.
+                  Payment plans may be available.
                 </p>
               )}
             </div>
@@ -377,7 +381,7 @@ export default async function HostedInternshipsPage() {
               {t(copy?.how?.eyebrow, "How it works")}
             </span>
             <h2 id="hi-how" className="text-[clamp(30px,3.8vw,46px)] text-[var(--color-ink)]">
-              {t(copy?.how?.heading, "From application to a reference worth having.")}
+              {t(copy?.how?.heading, "From first conversation to a reference worth having.")}
             </h2>
           </div>
 
@@ -428,7 +432,7 @@ export default async function HostedInternshipsPage() {
               href="/get-started?program=internship"
               className="rounded-xl bg-white px-9 py-4 text-[15px] font-extrabold text-brand-purple shadow-[0_16px_36px_rgba(0,0,0,0.3)] transition-transform hover:-translate-y-1"
             >
-              Apply for an Internship
+              Register Your Interest
             </Link>
             <Link
               href="/students-graduates/career-coaching"

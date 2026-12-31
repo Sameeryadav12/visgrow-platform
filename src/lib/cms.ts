@@ -1,7 +1,7 @@
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { unstable_cache } from "next/cache";
-import { ACCELERATOR_COMING_SOON } from "@/lib/site-config";
+import { isDiscontinued, isRemovedHref } from "@/lib/lite";
 
 /**
  * Read helpers for the front end.
@@ -34,7 +34,8 @@ export const getPrograms = (audience: Audience = "student") =>
         limit: 50,
         depth: 0,
       });
-      return res.docs;
+      // The Accelerator is discontinued: never list it, whatever the database says.
+      return res.docs.filter((p) => !isDiscontinued(`${p.slug} ${p.title}`));
     },
     [],
   );
@@ -50,7 +51,8 @@ export const getProgramBySlug = (slug: string) =>
         limit: 1,
         depth: 0,
       });
-      return res.docs[0] ?? null;
+      const doc = res.docs[0] ?? null;
+      return doc && !isDiscontinued(`${doc.slug} ${doc.title}`) ? doc : null;
     },
     null,
   );
@@ -70,7 +72,7 @@ export const getTestimonials = (audience: Audience | "featured" = "student") =>
         limit: 50,
         depth: 1,
       });
-      return res.docs;
+      return res.docs.filter((d) => !isDiscontinued(JSON.stringify({ q: d.quote, r: d.role })));
     },
     [],
   );
@@ -90,7 +92,8 @@ export const getFaqs = (audience: Audience | "all" = "student") =>
         limit: 60,
         depth: 0,
       });
-      return res.docs;
+      // Hide any saved FAQ that still talks about a discontinued service.
+      return res.docs.filter((d) => !isDiscontinued(`${d.question} ${JSON.stringify(d.answer ?? "")}`));
     },
     [],
   );
@@ -127,7 +130,8 @@ export const getFooter = () =>
     "footer",
     async () => {
       const payload = await getPayload({ config });
-      return await payload.findGlobal({ slug: "footer", depth: 0 });
+      const f = await payload.findGlobal({ slug: "footer", depth: 0 });
+      return cleanLinks(f);
     },
     null,
   );
@@ -137,7 +141,8 @@ export const getNavigation = () =>
     "navigation",
     async () => {
       const payload = await getPayload({ config });
-      return await payload.findGlobal({ slug: "navigation", depth: 0 });
+      const n = await payload.findGlobal({ slug: "navigation", depth: 0 });
+      return cleanLinks(n);
     },
     null,
   );
@@ -162,46 +167,30 @@ export const getCachedCompanyLogos = unstable_cache(getCompanyLogos, ["company-l
 });
 
 /**
- * How many days of the Accelerator are actually ready for a student.
- *
- * The Accelerator is delivered as recorded days. Until they exist, selling
- * instant access would take $999 for fourteen locked screens — a refund and a
- * complaint, not a sale. The site reads this number and offers the next intake
- * instead of a pay button. Mustafa doesn't set a flag: he uploads the videos,
- * ticks "Ready for students", and checkout switches itself on at fourteen.
+ * Removes, from a saved menu or footer, every link to a page that no longer
+ * exists or that mentions a discontinued service. Walks the whole structure so
+ * it works whatever the shape of the saved menu.
  */
-export async function getReadyDayCount(): Promise<number> {
-  try {
-    const payload = await getPayload({ config });
-    const res = await payload.count({
-      collection: "lessons",
-      where: {
-        published: { equals: true },
-        // A blank string still "exists", so check for real content.
-        youtubeId: { not_equals: "" },
-        day: { less_than_equal: 14 },
-      },
-    });
-    return res.totalDocs ?? 0;
-  } catch {
-    // If we can't tell, assume not ready. Never sell what we can't verify.
-    return 0;
-  }
-}
-
-export const ACCELERATOR_TOTAL_DAYS = 14;
-
-/**
- * Can the 14-Day Accelerator be bought online right now?
- *
- * Yes when it is not paused by hand, and EITHER all 14 days have videos, OR
- * Mustafa has ticked "Take payments now" on the program in the admin (for
- * selling ahead of the last videos). Every page and the checkout use this one
- * answer, so the buttons and the server can never disagree.
- */
-export async function isAcceleratorOpen(): Promise<boolean> {
-  if (ACCELERATOR_COMING_SOON) return false;
-  const program = await getProgramBySlug("14-day-accelerator");
-  if (program?.sellNow) return true;
-  return (await getReadyDayCount()) >= ACCELERATOR_TOTAL_DAYS;
+function cleanLinks<T>(value: T): T {
+  const walk = (v: unknown): unknown => {
+    if (Array.isArray(v)) {
+      return v
+        .filter((item) => {
+          if (item && typeof item === "object") {
+            const o = item as Record<string, unknown>;
+            const href = o.href ?? o.url ?? o.link;
+            if (isRemovedHref(href)) return false;
+            const label = o.label ?? o.title ?? o.text;
+            if (typeof label === "string" && isDiscontinued(label)) return false;
+          }
+          return true;
+        })
+        .map(walk);
+    }
+    if (v && typeof v === "object") {
+      return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, walk(x)]));
+    }
+    return v;
+  };
+  return walk(value) as T;
 }

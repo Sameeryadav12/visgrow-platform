@@ -3,7 +3,6 @@ import Link from "next/link";
 import FaqAccordion from "@/components/FaqAccordion";
 import { getPageCopy, t, list, texts } from "@/lib/page-copy";
 import { getProgramBySlug, getTestimonials } from "@/lib/cms";
-import BuyButton from "@/components/BuyButton";
 
 export const metadata: Metadata = {
   title: "Career Strategy & Gap Analysis | Visgrow Adelaide",
@@ -112,7 +111,7 @@ const faqs = [
   },
   {
     q: "What if it doesn't help?",
-    a: "Complete your session, then email us within 7 days and we'll refund it in full. The conditions are in our Refund Policy.",
+    a: "Complete your session, then contact us within 7 days and we'll refund it in full. The conditions are in our Refund Policy.",
   },
 ];
 
@@ -123,13 +122,11 @@ export default async function GapAnalysisPage() {
   const cms_consequences = texts(copy?.consequences?.items, consequences);
   const cms_steps = list(copy?.how?.steps, steps);
 
-  // The price comes from the CMS, never from this file. While Mustafa is still
-  // deciding it, the page must not show a number or offer a "pay now" button
-  // that would fail at checkout — it sells the conversation instead.
+  // The price is shown, but nothing is bought on the website. Every button
+  // leads to an enquiry form; the team arranges the session and payment.
   const program = await getProgramBySlug("career-strategy-gap-analysis");
-  const price = (program?.price ?? "").trim();
+  const price = (program?.price ?? "").trim() || "$199";
   const priceNote = (program?.priceNote ?? "").trim();
-  const canPayOnline = Boolean(price);
 
   const cmsTestimonials = await getTestimonials("student");
   const shown = (cmsTestimonials?.length ? cmsTestimonials : fallbackTestimonials).slice(0, 2);
@@ -166,7 +163,7 @@ export default async function GapAnalysisPage() {
                   href="/get-started?program=gap"
                   className="rounded-xl bg-white px-8 py-4 text-[15px] font-extrabold text-brand-purple shadow-[0_14px_32px_rgba(0,0,0,0.22)] transition-transform hover:-translate-y-1"
                 >
-                  {canPayOnline ? "Book and pay online" : "Book My Gap Analysis"}
+                  Enquire Now
                 </Link>
                 <Link
                   href="#whats-included"
@@ -182,9 +179,9 @@ export default async function GapAnalysisPage() {
                 The session
               </p>
               <p className="mb-5 text-[40px] leading-none text-brand-purple" style={{ fontFamily: "var(--font-heading)" }}>
-                {price || "60–90 min"}
+                {price}
                 <span className="ml-2 align-middle text-[14px] font-semibold text-brand-sub" style={{ fontFamily: "var(--font-body)" }}>
-                  {price ? priceNote || "one-off" : "one-on-one, one-off"}
+                  {priceNote || "one-off"}
                 </span>
               </p>
               <ul className="flex flex-col gap-3">
@@ -202,7 +199,7 @@ export default async function GapAnalysisPage() {
                 ))}
               </ul>
               <p className="mt-5 border-t border-[var(--color-line)] pt-4 text-[12px] leading-relaxed text-brand-sub">
-                Not satisfied? Email us within 7 days of completing your session
+                Not satisfied? Contact us within 7 days of completing your session
                 for a full refund. See our{" "}
                 <a href="/refund-policy" className="underline underline-offset-2">Refund Policy</a>.
               </p>
@@ -302,23 +299,13 @@ export default async function GapAnalysisPage() {
             </p>
           </div>
 
-          {/* The visitor jumped here from the hero, so the buy option must be
-              right here too, not a scroll away. */}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            {canPayOnline ? (
-              <BuyButton
-                programSlug="career-strategy-gap-analysis"
-                label="Book and pay now"
-                price={price}
-              />
-            ) : (
-              <Link
-                href="/get-started?program=gap"
-                className="rounded-xl bg-brand-purple px-8 py-4 text-[15px] font-extrabold text-white transition-transform hover:-translate-y-1"
-              >
-                Book My Gap Analysis
-              </Link>
-            )}
+            <Link
+              href="/get-started?program=gap"
+              className="rounded-xl bg-brand-purple px-8 py-4 text-[15px] font-extrabold text-white transition-transform hover:-translate-y-1"
+            >
+              Let&apos;s Get Started
+            </Link>
           </div>
         </div>
       </section>
@@ -440,21 +427,12 @@ export default async function GapAnalysisPage() {
             point of this session.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            {canPayOnline ? (
-              <BuyButton
-                programSlug="career-strategy-gap-analysis"
-                label="Book and pay now"
-                price={price}
-                variant="onDark"
-              />
-            ) : (
-              <Link
-                href="/get-started?program=gap"
-                className="rounded-xl bg-white px-9 py-4 text-[15px] font-extrabold text-brand-purple shadow-[0_16px_36px_rgba(0,0,0,0.3)] transition-transform hover:-translate-y-1"
-              >
-                Book My Gap Analysis
-              </Link>
-            )}
+            <Link
+              href="/get-started?program=gap"
+              className="rounded-xl bg-white px-9 py-4 text-[15px] font-extrabold text-brand-purple shadow-[0_16px_36px_rgba(0,0,0,0.3)] transition-transform hover:-translate-y-1"
+            >
+              Enquire Now
+            </Link>
             <Link
               href="/masterclass"
               className="rounded-xl border-2 border-white/60 px-9 py-4 text-[15px] font-extrabold text-white transition-all hover:-translate-y-1 hover:bg-white/15"
@@ -466,7 +444,7 @@ export default async function GapAnalysisPage() {
           {/* The refund promise is the last objection standing. Say it here,
               not only in the FAQ where most people never scroll. */}
           <p className="mx-auto mt-8 max-w-[520px] text-[13.5px] leading-[1.65] text-white/75">
-            Not satisfied after your session? Email us within 7 days of completing
+            Not satisfied after your session? Contact us within 7 days of completing
             it and we&apos;ll refund it in full. See our{" "}
             <a href="/refund-policy" className="underline underline-offset-2">Refund Policy</a>.
           </p>

@@ -1,6 +1,7 @@
 import { getPayload } from "payload";
 import config from "@payload-config";
 import type { PageCopy } from "@/payload-types";
+import { isDiscontinued } from "@/lib/lite";
 
 /**
  * Copy for a single page, looked up by its URL path.
@@ -28,12 +29,13 @@ export async function getPageCopy(path: string): Promise<PageCopy | null> {
 /** CMS string if present, otherwise the wording already on the site. */
 export const t = (cms: unknown, fallback: string): string => {
   const v = typeof cms === "string" ? cms.trim() : "";
-  return v || fallback;
+  // Saved wording that mentions a discontinued service is ignored.
+  return v && !isDiscontinued(v) ? v : fallback;
 };
 
 /** CMS list if it has entries, otherwise the current one. */
 export function list<C, F>(cms: C[] | null | undefined, fallback: F[]): C[] | F[] {
-  return cms && cms.length ? cms : fallback;
+  return cms && cms.length && !isDiscontinued(cms) ? cms : fallback;
 }
 
 /** Pulls the `text` out of a simple {text} array, or falls back. */
@@ -42,7 +44,7 @@ export function texts(
   fallback: string[],
 ): string[] {
   const v = cms?.map((i) => i.text ?? "").filter(Boolean) ?? [];
-  return v.length ? v : fallback;
+  return v.length && !v.some(isDiscontinued) ? v : fallback;
 }
 
 /** Builds page metadata from the CMS, falling back to what's in the file. */

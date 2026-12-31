@@ -12,6 +12,7 @@ export const Payments: CollectionConfig = {
   slug: "payments",
   labels: { singular: "Payment", plural: "Payments" },
   admin: {
+    hidden: true,
     group: "1 · People",
     useAsTitle: "customerName",
     defaultColumns: ["customerName", "programName", "amountFormatted", "status", "paidAt"],

@@ -1,8 +1,8 @@
 import type { LegalSection } from "@/components/LegalPage";
 
 /**
- * Source: Mustafa's approved terms document, dated 4 November 2026.
- * Wording is verbatim. Edit it only when Mustafa sends a new version.
+ * Source: Mustafa's approved terms and conditions, dated 28 December 2026.
+ * Wording is verbatim. Edit only when Mustafa sends a new version.
  */
 export const termsSections: LegalSection[] = [
   {
@@ -14,7 +14,7 @@ export const termsSections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "By using our website, purchasing a service, creating an account or enrolling in a program, you agree to these Terms, together with any applicable service-specific agreements."
+        "v": "You agree to these Terms insofar as they apply to your use of our website or to services you subsequently agree to purchase from Visgrow, together with any applicable service-specific agreements. Submitting an enquiry or accessing a free website resource does not constitute a purchase, confirmed booking or enrolment."
       },
       {
         "t": "p",
@@ -27,11 +27,11 @@ export const termsSections: LegalSection[] = [
     "blocks": [
       {
         "t": "p",
-        "v": "Visgrow provides career coaching, career assessments, online courses, internship-style learning programs, professional development, workshops and related services."
+        "v": "Visgrow provides career coaching, career assessments, internship-style learning programs, professional development, facilitator-led workshops, workforce capability services and related services."
       },
       {
         "t": "p",
-        "v": "The scope, duration, inclusions and fees for each service are described on the relevant service page or in a separate agreement provided before purchase or enrolment."
+        "v": "The scope, duration, inclusions and indicative fees for services are described on the relevant service pages. Final arrangements, including any service-specific terms, are confirmed directly with clients before purchase or enrolment."
       },
       {
         "t": "p",
@@ -48,11 +48,11 @@ export const termsSections: LegalSection[] = [
     ]
   },
   {
-    "heading": "Bookings, Enrolment and Accounts",
+    "heading": "Enquiries, Bookings and Enrolment",
     "blocks": [
       {
         "t": "p",
-        "v": "Bookings and enrolments are subject to availability, eligibility requirements and acceptance by Visgrow."
+        "v": "Website enquiries are requests for information or a discussion with Visgrow. Bookings and enrolments are subject to availability, eligibility requirements, agreement to the applicable terms and acceptance by Visgrow."
       },
       {
         "t": "p",
@@ -60,11 +60,11 @@ export const termsSections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "Clients agree to provide accurate and complete information when registering, booking or applying for services."
+        "v": "Clients agree to provide accurate and complete information when enquiring, booking or applying for services."
       },
       {
         "t": "p",
-        "v": "Where an online account is provided, clients are responsible for maintaining the confidentiality of their login credentials and must not share account access with unauthorised individuals."
+        "v": "Visgrow will contact prospective clients directly to discuss their needs and, where appropriate, arrange a booking or application. Internship enquiries are followed by a suitability discussion and an application process before enrolment is confirmed."
       }
     ]
   },
@@ -81,7 +81,7 @@ export const termsSections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "Payments may be processed through third-party payment providers, including Stripe."
+        "v": "Payments are not accepted through the public Visgrow website. Visgrow will arrange invoicing and payment directly with the client, including through Zoho Books and third-party payment providers such as Stripe."
       },
       {
         "t": "p",
@@ -89,7 +89,7 @@ export const termsSections: LegalSection[] = [
       },
       {
         "t": "p",
-        "v": "Failure to make an agreed payment may result in suspension of services or account access, subject to reasonable notice and applicable law."
+        "v": "Failure to make an agreed payment may result in suspension of services, subject to reasonable notice and applicable law."
       },
       {
         "t": "p",
@@ -112,10 +112,10 @@ export const termsSections: LegalSection[] = [
         "t": "ul",
         "v": [
           "Career Strategy & Gap Analysis: A seven-day satisfaction money-back guarantee applies, subject to the published conditions.",
-          "14-Day Career Accelerator and Online Courses: Change-of-mind refunds are not ordinarily available once access to digital content or course resources has been provided.",
           "Ongoing Career Coaching: Change-of-mind refunds are not ordinarily available once coaching services or resources have commenced.",
           "Visgrow-Hosted Internship Programs: Change-of-mind refunds are not ordinarily available once program services have commenced.",
-          "Coaching Appointments: At least 24 hours' notice is generally required for rescheduling."
+          "Coaching Appointments: At least 24 hours' notice is generally required for rescheduling.",
+          "Facilitator-led workshops and services for organisations: Cancellation and rescheduling conditions, if applicable, are agreed in writing before engagement."
         ]
       },
       {
@@ -129,11 +129,11 @@ export const termsSections: LegalSection[] = [
     ]
   },
   {
-    "heading": "Online Courses and Digital Resources",
+    "heading": "Training and Career Development Resources",
     "blocks": [
       {
         "t": "p",
-        "v": "When purchasing an online course or digital program, clients receive a limited, personal and non-transferable right to access the relevant materials for the period specified in the program description."
+        "v": "Where Visgrow supplies training, coaching or program resources as part of its services, or makes resources available free of charge on its website, recipients receive a limited, personal and non-transferable right to use those materials for their authorised learning and professional development, subject to any agreed resource-specific conditions."
       },
       {
         "t": "p",
@@ -142,19 +142,19 @@ export const termsSections: LegalSection[] = [
       {
         "t": "ul",
         "v": [
-          "Share account credentials or paid course access.",
+          "Share confidential or restricted training materials with unauthorised individuals.",
           "Reproduce or distribute proprietary learning materials without permission.",
           "Resell or commercially exploit Visgrow's digital resources.",
-          "Use our website or learning platform for unlawful purposes."
+          "Use our website, resources or website chat for unlawful purposes."
         ]
       },
       {
         "t": "p",
-        "v": "Visgrow may update course materials, lessons and resources where reasonably necessary, provided such changes do not materially diminish the services purchased."
+        "v": "Visgrow may update its training materials and resources where reasonably necessary, provided such changes do not materially diminish the services purchased."
       },
       {
         "t": "p",
-        "v": "Any specified course access period will be communicated before purchase."
+        "v": "Any specific limitations on the use of resources supplied as part of a paid service will be communicated before purchase."
       }
     ]
   },
@@ -188,6 +188,10 @@ export const termsSections: LegalSection[] = [
       {
         "t": "p",
         "v": "Internship participants may be required to enter into a separate Program Agreement specifying learning objectives, program duration, supervision, participation requirements and completion criteria."
+      },
+      {
+        "t": "p",
+        "v": "Facilitator-led workshops and group programs are delivered in accordance with the agreed scope, format, schedule and any applicable service agreement."
       }
     ]
   },
@@ -225,7 +229,7 @@ export const termsSections: LegalSection[] = [
     "blocks": [
       {
         "t": "p",
-        "v": "All intellectual property in Visgrow's website, course content, training materials, templates, videos, frameworks and proprietary resources belongs to Visgrow or its licensors."
+        "v": "All intellectual property in Visgrow’s website, training materials, templates, videos, frameworks and proprietary resources belongs to Visgrow or its licensors."
       },
       {
         "t": "p",
@@ -341,6 +345,10 @@ export const termsSections: LegalSection[] = [
           "Privacy Policy",
           "Refund, Cancellation & Money-Back Guarantee Policy"
         ]
+      },
+      {
+        "t": "p",
+        "v": "Last updated: 28 December 2026"
       }
     ]
   }

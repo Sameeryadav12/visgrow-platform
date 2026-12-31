@@ -17,16 +17,11 @@ import {
  * gets finished, because each answer is a tiny commitment and the bar makes
  * the end visible.
  *
- * The result is shown *before* any email is asked for. Gating it would raise
- * the email capture rate and lower the number of people who ever see how
- * useful this is — and the site's whole argument is that Visgrow tells you
- * the truth before it asks you for anything.
+ * The result is shown straight away, with no email or sign-up. Nothing from
+ * the scorecard is sent or stored; it all happens in the visitor's browser.
  */
 
 type Stage = "intro" | "questions" | "result";
-
-const INPUT =
-  "w-full rounded-[10px] border-[1.5px] border-[var(--color-line)] bg-white px-3.5 py-3 text-[14px] text-[var(--color-ink)] outline-none transition-colors focus:border-brand-purple";
 
 export default function Scorecard() {
   const [stage, setStage] = useState<Stage>("intro");
@@ -155,18 +150,16 @@ export default function Scorecard() {
   }
 
   // ----------------------------------------------------------------- result
-  return <ResultPanel result={result!} onRestart={restart} answers={answers} />;
+  return <ResultPanel result={result!} onRestart={restart} />;
 }
 
 /* ------------------------------------------------------------------ result */
 
 function ResultPanel({
   result,
-  answers,
   onRestart,
 }: {
   result: Result;
-  answers: Record<string, number>;
   onRestart: () => void;
 }) {
   return (
@@ -248,16 +241,26 @@ function ResultPanel({
         </div>
       )}
 
-      <SaveResult result={result} answers={answers} />
-
-      <div className="mt-8 text-center">
+      {/* The next step. Goes to the service page, never to a payment page. */}
+      <div className="rounded-[22px] bg-brand-lavender p-8 text-center lg:p-10">
+        <h3 className="mb-3 text-[clamp(22px,3vw,30px)] leading-[1.15] text-[var(--color-ink)]">
+          Your score is just the beginning. Ready to take the next step?
+        </h3>
+        <p className="mx-auto mb-7 max-w-[560px] text-[15.5px] leading-[1.7] text-brand-sub">
+          Our personalised Career Strategy &amp; Gap Analysis will help you identify what&apos;s
+          holding you back, clarify your career direction and develop a practical roadmap towards
+          your goals.
+        </p>
         <Link
-          href="/students-graduates"
+          href="/students-graduates/career-strategy-gap-analysis"
           className="btn-shine inline-block rounded-full bg-brand-gradient px-8 py-4 text-[15px] font-extrabold text-white shadow-[0_14px_32px_rgba(105,24,220,0.28)] transition-transform hover:-translate-y-1"
         >
-          See how we&apos;d work on this with you →
+          Explore the Career Strategy &amp; Gap Analysis — $199
         </Link>
-        <p className="mt-5">
+      </div>
+
+      <div className="mt-8 text-center">
+        <p className="mt-1">
           <button
             type="button"
             onClick={onRestart}
@@ -292,141 +295,5 @@ function Bar({ area }: { area: AreaScore }) {
         />
       </div>
     </div>
-  );
-}
-
-/* -------------------------------------------------------------- save/email */
-
-function SaveResult({
-  result,
-  answers,
-}: {
-  result: Result;
-  answers: Record<string, number>;
-}) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [consent, setConsent] = useState(false);
-  const [state, setState] = useState<"idle" | "sending" | "done" | "error">(
-    "idle",
-  );
-  const [message, setMessage] = useState("");
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (state === "sending") return;
-    setState("sending");
-
-    try {
-      const res = await fetch("/api/scorecard", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, consent, answers, result }),
-      });
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        setState("error");
-        setMessage(data.error ?? "Something went wrong. Try again in a moment.");
-        return;
-      }
-      setState("done");
-    } catch {
-      setState("error");
-      setMessage("Couldn't reach us. Check your connection and try again.");
-    }
-  };
-
-  if (state === "done") {
-    return (
-      <div className="rounded-[18px] border border-[var(--color-line)] bg-brand-lavender p-7 text-center">
-        <p className="mb-1.5 text-[17px] font-extrabold text-[var(--color-ink)]">
-          Sent. Check your inbox.
-        </p>
-        <p className="text-[14.5px] leading-relaxed text-brand-sub">
-          Your results are on their way. If you&apos;d rather just talk it
-          through, call 1300 891 365 — no charge for the first conversation.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <form
-      onSubmit={submit}
-      className="rounded-[18px] border border-[var(--color-line)] bg-brand-lavender p-7"
-    >
-      <h3 className="mb-2 text-[17px] font-extrabold text-[var(--color-ink)]">
-        Want this emailed to you?
-      </h3>
-      <p className="mb-5 text-[14px] leading-relaxed text-brand-sub">
-        Optional — you&apos;ve already seen everything above. This just saves
-        it, and means we can point you at the right guides.
-      </p>
-
-      <div className="mb-3 grid gap-3 sm:grid-cols-2">
-        <div>
-          <label htmlFor="sc-name" className="sr-only">
-            Your name
-          </label>
-          <input
-            id="sc-name"
-            className={INPUT}
-            placeholder="Your name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            autoComplete="name"
-          />
-        </div>
-        <div>
-          <label htmlFor="sc-email" className="sr-only">
-            Your email
-          </label>
-          <input
-            id="sc-email"
-            type="email"
-            className={INPUT}
-            placeholder="Your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-          />
-        </div>
-      </div>
-
-      <label className="mb-5 flex items-start gap-2.5 text-[13px] leading-relaxed text-brand-sub">
-        <input
-          type="checkbox"
-          checked={consent}
-          onChange={(e) => setConsent(e.target.checked)}
-          required
-          className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-purple)]"
-        />
-        <span>
-          Send me my results and occasional career advice. I can unsubscribe
-          any time.
-        </span>
-      </label>
-
-      {state === "error" && (
-        <p className="mb-4 rounded-[10px] bg-white px-4 py-3 text-[13.5px] text-brand-pink">
-          {message}
-        </p>
-      )}
-
-      <button
-        type="submit"
-        disabled={state === "sending"}
-        className="btn-shine rounded-full bg-brand-gradient px-7 py-3.5 text-[14.5px] font-extrabold text-white transition-transform hover:-translate-y-0.5 disabled:opacity-60"
-      >
-        {state === "sending" ? "Sending…" : "Email me my results"}
-      </button>
-
-      <p className="mt-4 text-[12px] leading-relaxed text-brand-sub">
-        Score: {result.overall}/100. We never sell or share your details.
-      </p>
-    </form>
   );
 }

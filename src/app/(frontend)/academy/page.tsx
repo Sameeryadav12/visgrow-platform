@@ -7,8 +7,6 @@ import WorkshopFeedback from "@/components/WorkshopFeedback";
 import SessionPhotos from "@/components/SessionPhotos";
 import { acsFeedback } from "@/lib/workshop-feedback";
 import { getSiteSettings } from "@/lib/cms";
-import ShortCoursesSection from "@/components/ShortCoursesSection";
-import { getPublishedCourses } from "@/lib/short-courses";
 import { getPageCopy, t, list, texts } from "@/lib/page-copy";
 
 export const metadata: Metadata = {
@@ -125,7 +123,6 @@ const faqs = [
 
 export default async function AcademyPage() {
   const copy = await getPageCopy("/academy");
-  const shortCourses = await getPublishedCourses();
   const cms_pains = list(copy?.pain?.items, pains);
   const cms_consequences = texts(copy?.consequences?.items, consequences);
   const cms_steps = list(copy?.how?.steps, steps);
@@ -164,16 +161,16 @@ export default async function AcademyPage() {
 
               <div className="flex flex-wrap gap-4">
                 <Link
-                  href="/catalogue#skills"
+                  href="#workshops"
                   className="rounded-xl bg-white px-8 py-4 text-[15px] font-extrabold text-brand-purple shadow-[0_14px_32px_rgba(0,0,0,0.22)] transition-transform hover:-translate-y-1"
                 >
-                  Browse the courses →
+                  Explore our workshops →
                 </Link>
                 <Link
                   href="#book"
                   className="rounded-xl border-2 border-white/70 px-8 py-4 text-[15px] font-extrabold text-white transition-all hover:-translate-y-1 hover:bg-white/15"
                 >
-                  Workshops for teams
+                  Get in touch
                 </Link>
               </div>
             </div>
@@ -276,8 +273,6 @@ export default async function AcademyPage() {
           </div>
         </div>
       </section>
-
-      <ShortCoursesSection courses={shortCourses} />
 
       {/* ============ 4 · CONSEQUENCES ============ */}
       <section className="bg-white py-24 reveal" aria-labelledby="ac-consequences">
@@ -486,6 +481,7 @@ export default async function AcademyPage() {
           </div>
 
           <PartnerEnquiryForm
+            formName="Academy enquiry form"
             audience="Employer"
             interests={[
               "Single workshop",

@@ -458,6 +458,7 @@ export default async function EducationPartnersPage() {
           </div>
 
           <PartnerEnquiryForm
+            formName="Education Partners enquiry form"
             audience="Education Partner"
             messageLabel="Tell us about your institution"
             messagePlaceholder="Your student cohort, the support you offer now, and what you'd like your students to gain…"
