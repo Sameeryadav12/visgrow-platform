@@ -75,6 +75,8 @@ export const PageCopy: CollectionConfig = {
     description:
       "Every word on every page apart from the home page. Open a page, then use the tabs to edit each section. Leave a field blank to keep what's on the site now.",
   },
+  // Public website content: stays readable without a login (the 2FA plugin would otherwise block it).
+  custom: { totp: { disableAccessWrapper: { read: true } } },
   access: { read: () => true },
   fields: [
     {

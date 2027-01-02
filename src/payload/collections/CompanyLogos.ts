@@ -12,6 +12,8 @@ export const CompanyLogos: CollectionConfig = {
     description:
       "Organisations shown in the scrolling logo strip. Only include ones you can evidence — a wrong claim here is a legal problem, not a design one.",
   },
+  // Public website content: stays readable without a login (the 2FA plugin would otherwise block it).
+  custom: { totp: { disableAccessWrapper: { read: true } } },
   access: { read: () => true },
   fields: [
     { name: "name", label: "Company name", type: "text", required: true },

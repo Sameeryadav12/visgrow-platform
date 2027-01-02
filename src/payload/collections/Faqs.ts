@@ -12,6 +12,8 @@ export const Faqs: CollectionConfig = {
     description:
       "Answer the awkward questions honestly. Vague answers cost more sales than blunt ones.",
   },
+  // Public website content: stays readable without a login (the 2FA plugin would otherwise block it).
+  custom: { totp: { disableAccessWrapper: { read: true } } },
   access: { read: () => true },
   fields: [
     { name: "question", label: "The question", type: "text", required: true },
