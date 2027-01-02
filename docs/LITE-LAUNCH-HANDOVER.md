@@ -10,7 +10,7 @@ Payload collections for those features remain in the schema (hidden in admin) so
 
 ## What the site does
 - All forms POST to `/api/enquiry`: validation, honeypot, timing check, rate limit, duplicate suppression.
-- One internal email per enquiry: To `admin@visgrow.com.au`, Cc `rhntt242k_lgx3qub@parser.zohocrm.com`, Reply-To = enquirer.
+- One internal email per enquiry: To `admin@visgrow.com.au`, Cc `0w38vzq@parser.zohocrm.com`, Reply-To = enquirer.
   Labelled lines: First Name, Last Name, Email, Phone, Organisation, Service of Interest, Message, Source Form, Source Page, Marketing Consent, Submitted.
 - No email is ever sent to the customer. Confirmation shows on screen only after the email send succeeds.
 - Free masterclass: form -> same pipeline -> video unlocks. Scorecard: results on screen, no email.
@@ -24,8 +24,8 @@ Payload collections for those features remain in the schema (hidden in admin) so
 | `PAYLOAD_SECRET` | Payload session secret |
 | `NEXT_PUBLIC_SITE_URL` | e.g. https://www.visgrow.com.au |
 | `NEXT_PUBLIC_SITE_ENV` | `production` on the live site only |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Internal enquiry emails (verify visgrow.com.au in Resend) |
-| `ENQUIRY_TO`, `ENQUIRY_CC` | Optional overrides of the two recipients |
+| `RESEND_API_KEY` | Internal enquiry emails (verify visgrow.com.au in Resend) |
+| (none) | Recipients are fixed in code: From+To admin@visgrow.com.au, Cc 0w38vzq@parser.zohocrm.com |
 | `BLOB_READ_WRITE_TOKEN` | Admin image uploads (Vercel Blob) |
 | `ADMIN_EMAIL/PASSWORD/NAME` | First admin account |
 | `GOOGLE_PLACES_API_KEY`, `GOOGLE_PLACE_ID` | Optional Google reviews |
