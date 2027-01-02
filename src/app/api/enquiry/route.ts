@@ -72,8 +72,9 @@ export async function POST(request: Request) {
   // ---- 1. Spam traps. Answer "ok" so a bot learns nothing.
   const trap = clean(body.website);
   const startedAt = Number(body.startedAt);
-  const tooFast = Number.isFinite(startedAt) && startedAt > 0 && Date.now() - startedAt < 2500;
+  const tooFast = Number.isFinite(startedAt) && startedAt > 0 && Date.now() - startedAt < 1500;
   if (trap || tooFast) {
+    console.warn(`[visgrow:enquiry] dropped as spam (trap=${Boolean(trap)} tooFast=${tooFast})`);
     return NextResponse.json({ ok: true }, { status: 200 });
   }
 

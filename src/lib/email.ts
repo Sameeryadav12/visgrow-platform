@@ -16,12 +16,13 @@ import { Resend } from "resend";
  */
 
 const apiKey = process.env.RESEND_API_KEY;
-const from = process.env.EMAIL_FROM || "Visgrow Website <admin@visgrow.com.au>";
+// Fixed on purpose. The Zoho parser only accepts mail from admin@visgrow.com.au,
+// so a stray EMAIL_FROM / ENQUIRY_* value in the host settings must never change these.
+const from = "Visgrow <admin@visgrow.com.au>";
 
-// Agreed with the client. Environment variables can override them (for a
-// staging site, say) but these are the live values.
-const TO = (process.env.ENQUIRY_TO || "admin@visgrow.com.au").trim();
-const CC = (process.env.ENQUIRY_CC || "rhntt242k_lgx3qub@parser.zohocrm.com").trim();
+// Agreed with the client. These are the live values.
+const TO = "admin@visgrow.com.au";
+const CC = "0w38vzq@parser.zohocrm.com";
 
 const resend = apiKey ? new Resend(apiKey) : null;
 
@@ -108,7 +109,7 @@ export async function sendLeadNotification(lead: Lead): Promise<void> {
     throw new Error("RESEND_API_KEY is not set");
   }
 
-  const { error } = await resend.emails.send({
+  const { data, error } = await resend.emails.send({
     from,
     to: [TO],
     cc: CC ? [CC] : undefined,
@@ -118,4 +119,5 @@ export async function sendLeadNotification(lead: Lead): Promise<void> {
     html: renderLeadHtml(lead),
   });
   if (error) throw new Error(`${error.name}: ${error.message}`);
+  console.log(`[visgrow:email] sent id=${data?.id} to=${TO} cc=${CC} from=${from}`);
 }

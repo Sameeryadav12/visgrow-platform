@@ -90,7 +90,7 @@ export default function MasterclassGate({
       service: "Free Masterclass",
       message: "Registered to watch the free masterclass.",
       marketingConsent: data.get("marketing") === "on",
-      website: String(data.get("website") ?? ""),
+      website: String(data.get("hp_extra_note") ?? ""),
       startedAt: startedAt.current,
     });
 
@@ -142,7 +142,7 @@ export default function MasterclassGate({
           <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", height: 0, overflow: "hidden" }}>
             <label>
               Website
-              <input name="website" tabIndex={-1} autoComplete="off" />
+              <input name="hp_extra_note" tabIndex={-1} autoComplete="off" data-lpignore="true" data-form-type="other" />
             </label>
           </div>
           <div className="mb-4 grid gap-4 sm:grid-cols-2">
