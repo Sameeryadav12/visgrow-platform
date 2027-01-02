@@ -9,6 +9,8 @@ export const Navigation: GlobalConfig = {
     group: "5 · Setup",
     description: "The menu across the top of every page.",
   },
+  // Public website content: stays readable without a login (the 2FA plugin would otherwise block it).
+  custom: { totp: { disableAccessWrapper: { read: true } } },
   access: { read: () => true },
   fields: [
     {

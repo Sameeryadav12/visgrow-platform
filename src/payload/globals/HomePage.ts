@@ -43,6 +43,8 @@ export const HomePage: GlobalConfig = {
     description:
       "Every word on the home page, section by section, in the order they appear. Leave a field blank to keep what's currently on the site.",
   },
+  // Public website content: stays readable without a login (the 2FA plugin would otherwise block it).
+  custom: { totp: { disableAccessWrapper: { read: true } } },
   access: { read: () => true },
   fields: [
     {

@@ -42,6 +42,8 @@ export const Articles: CollectionConfig = {
       "The articles on the Resources page. Click 'Create new' to write one. Untick 'Show on the website' to hide one without deleting it.",
   },
   defaultSort: "-publishedOn",
+  // Public website content: stays readable without a login (the 2FA plugin would otherwise block it).
+  custom: { totp: { disableAccessWrapper: { read: true } } },
   access: { read: () => true },
   fields: [
     {

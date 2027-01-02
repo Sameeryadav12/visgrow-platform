@@ -11,6 +11,8 @@ export const Testimonials: CollectionConfig = {
     description:
       "Real quotes from people Visgrow has worked with. Only publish what you have permission to use.",
   },
+  // Public website content: stays readable without a login (the 2FA plugin would otherwise block it).
+  custom: { totp: { disableAccessWrapper: { read: true } } },
   access: { read: () => true },
   fields: [
     {

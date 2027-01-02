@@ -10,6 +10,8 @@ export const SiteSettings: GlobalConfig = {
     description:
       "Phone number, email, address and the bits that appear on every page.",
   },
+  // Public website content: stays readable without a login (the 2FA plugin would otherwise block it).
+  custom: { totp: { disableAccessWrapper: { read: true } } },
   access: { read: () => true },
   fields: [
     {

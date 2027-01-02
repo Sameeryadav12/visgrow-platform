@@ -11,6 +11,8 @@ export const Programs: CollectionConfig = {
     description:
       "The things people can buy. Pricing shown on the site comes from here — change it once and it updates everywhere.",
   },
+  // Public website content: stays readable without a login (the 2FA plugin would otherwise block it).
+  custom: { totp: { disableAccessWrapper: { read: true } } },
   access: { read: () => true },
   hooks: {
     // A new program only needs a name; its web ID fills itself in.

@@ -7,6 +7,8 @@ export const Media: CollectionConfig = {
     group: "4 · Pictures",
     description: "Photos, logos and images used anywhere on the site.",
   },
+  // Public website content: stays readable without a login (the 2FA plugin would otherwise block it).
+  custom: { totp: { disableAccessWrapper: { read: true } } },
   access: {
     read: () => true,
   },

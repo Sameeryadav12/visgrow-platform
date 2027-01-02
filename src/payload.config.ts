@@ -3,6 +3,7 @@ import { fileURLToPath } from "url";
 
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { payloadTotp } from "payload-totp";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { buildConfig } from "payload";
 import sharp from "sharp";
@@ -181,6 +182,16 @@ export default buildConfig({
           // /api/portal/course-file/[id] to people who own that course.
           "course-files": { disablePayloadAccessControl: true },
         },
+    }),
+    // Two-step login (authenticator app). Must stay LAST in this list.
+    // Everyone who logs in to /admin is made to set it up on first login.
+    // Only the site owner's account can reset someone else's (lost phone).
+    payloadTotp({
+      collection: "users",
+      forceSetup: true,
+      totp: { issuer: "Visgrow Admin" },
+      canAdministrate: ({ user }) =>
+        String((user as { email?: string }).email).toLowerCase() === "ysameer0303@gmail.com",
     }),
   ],
 
